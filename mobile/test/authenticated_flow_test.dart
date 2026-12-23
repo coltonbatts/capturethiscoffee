@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _configuration = SupabaseConfiguration(
   url: 'https://capture-this.supabase.co',
@@ -106,6 +107,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       legacyTestMode: false,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(ConfigurationScreen), findsOneWidget);
@@ -135,6 +137,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       legacyTestMode: false,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(SignInScreen), findsOneWidget);
@@ -308,6 +311,7 @@ void main() {
       },
       legacyTestMode: false,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Direct Supabase Day'), findsOneWidget);
@@ -329,6 +333,7 @@ void main() {
       legacyTestMode: false,
       apiFactory: (session) => _LegacyApi(session, () => legacyFetches += 1),
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Advanced link'));

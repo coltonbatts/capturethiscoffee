@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/motion.dart';
 import '../workspace_models.dart';
+import 'coffee_root.dart';
 import 'day_editor_screen.dart';
 import 'people_screen.dart';
 import 'setup_roster_screen.dart';
@@ -27,7 +28,6 @@ class DaysScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: popAfterSelection,
         title: const BrandAppBarTitle(detail: 'Days'),
         actions: [
           IconButton(
@@ -48,7 +48,7 @@ class DaysScreen extends StatelessWidget {
                 : () async {
                     await runtime.signOut();
                     if (context.mounted && popAfterSelection) {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      Navigator.of(context).popUntil(CoffeeRoot.isRoot);
                     }
                   },
             icon: const Icon(Icons.logout),

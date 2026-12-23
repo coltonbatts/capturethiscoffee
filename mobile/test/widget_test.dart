@@ -18,6 +18,7 @@ import 'package:ctc_printer/production_session.dart';
 import 'package:ctc_printer/session_store.dart';
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _planningSession = ProductionSession(
   apiBase: 'https://coffee.capturethis.com',
@@ -138,6 +139,7 @@ Future<void> _pumpRoster(WidgetTester tester) async {
     printRecoveryRepository: MemoryPrintRecoveryRepository(),
     apiFactory: _RosterApi.new,
   ));
+  await openCoffee(tester);
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(rosterEntryKey));
   await tester.pumpAndSettle();
@@ -197,6 +199,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(printEntryKey));
@@ -233,6 +236,7 @@ void main() {
       boardCacheRepository: MemoryBoardCacheRepository(),
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
     ));
+    await openCoffee(tester);
     await tester.pump();
     expect(find.text('Link production'), findsOneWidget);
   });
@@ -244,6 +248,7 @@ void main() {
       boardCacheRepository: MemoryBoardCacheRepository(),
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
     ));
+    await openCoffee(tester);
     await tester.pump();
     await tester.tap(find.byTooltip('How to use Capture This'));
     await tester.pumpAndSettle();
@@ -266,6 +271,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _PlanningApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     // Home reports a blocker before the operator navigates anywhere — the
@@ -318,6 +324,7 @@ void main() {
       ]),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(rosterEntryKey));
@@ -407,6 +414,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _FinishedApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('That’s the day.'), findsOneWidget);
@@ -423,6 +431,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('That’s the day.'), findsNothing);
@@ -441,6 +450,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     final entry = tester.widget<Material>(find.byKey(printEntryKey));
@@ -464,6 +474,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(printEntryKey));
     await tester.pumpAndSettle();
@@ -521,6 +532,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     // One frame only. Nothing has had time to animate.
     await tester.pump();
     await tester.pump();
@@ -550,6 +562,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _RosterApi.new,
     ));
+    await openCoffee(tester);
     await tester.pump();
     await tester.pump();
 
@@ -586,6 +599,7 @@ void main() {
       boardCacheRepository: MemoryBoardCacheRepository(),
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'https://example.com/run/x');
@@ -606,6 +620,7 @@ void main() {
       boardCacheRepository: MemoryBoardCacheRepository(),
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'nonsense');

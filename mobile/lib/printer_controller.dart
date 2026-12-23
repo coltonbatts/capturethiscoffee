@@ -34,6 +34,7 @@ import 'printer_transport.dart';
 import 'production_board.dart';
 import 'production_session.dart';
 import 'session_store.dart';
+import 'studio/studio_raster.dart';
 import 'widgets/print_deck.dart';
 import 'widgets/roster_section.dart';
 import 'workspace_controller.dart';
@@ -195,6 +196,9 @@ class PrinterController extends ChangeNotifier with WidgetsBindingObserver {
   bool get connected => _connected;
   String? get connectedDeviceName => _connectedDeviceName;
   bool get busy => _busy || _workspace.busy;
+
+  /// The printer itself is in use. Unlike [busy], a coffee refresh doesn't count.
+  bool get printerBusy => _busy;
   bool get loadingSession => _workspace.loadingLegacy;
   PrinterStatus get printerStatus => _printerStatus;
   String? get operatorError => _operatorError ?? _workspace.error;
@@ -420,6 +424,20 @@ class PrinterController extends ChangeNotifier with WidgetsBindingObserver {
     _emit();
   }
 
+  /// Hands a printer failure to the label maker, so it shows there and not
+  /// later as a coffee problem. Coffee errors stay where they are.
+  String? takePrinterError() {
+    final error = _operatorError;
+    if (error == null) return null;
+    _operatorError = null;
+    if (_printerStatus == PrinterStatus.error) {
+      _printerStatus =
+          _connected ? PrinterStatus.connected : PrinterStatus.disconnected;
+    }
+    _emit();
+    return error;
+  }
+
   void dismissError() {
     if (_operatorError == null && _workspace.error == null) {
       return;
@@ -634,6 +652,57 @@ class PrinterController extends ChangeNotifier with WidgetsBindingObserver {
       'Fictional test label printed with $labelTemplateIdentity. '
       'No order or printed fact changed.',
     );
+  }
+
+  /// Prints one finished label-maker label. It shares the lock, timeout and
+  /// teardown used for coffee labels and touches no order or coffee recovery.
+  ///
+  /// [beforeTransmit] must durably record the attempt; if it throws, nothing is
+  /// sent.
+  Future<bool> printStudioRaster(
+    StudioRaster raster, {
+    required Future<void> Function() beforeTransmit,
+    void Function(String reason)? onUncertain,
+  }) =>
+      _run('Print label', () async {
+        if (raster.isBlank) throw Exception('This label is empty.');
+        if (!_connected) throw Exception('Connect the printer first.');
+        final page = PrintPage(studioRasterWidth, studioRasterHeight);
+        // No width or height: passing either would let the library rescale.
+        page.addPixelData(ImageOptions(
+          x: 0,
+          y: 0,
+          align: HAlignment.left,
+          vAlign: VAlignment.top,
+          data: raster.ink,
+          imageWidth: studioRasterWidth,
+          imageHeight: studioRasterHeight,
+        ));
+        _printerStatus = PrinterStatus.printing;
+        _emit();
+        await beforeTransmit();
+        try {
+          await _printPage(page);
+        } catch (error) {
+          await _disconnectAfterAmbiguousPrint();
+          unawaited(_hapticUncertain());
+          final reason = _studioFailureReason(error);
+          _logLine('Label outcome uncertain: $error');
+          onUncertain?.call(reason);
+          throw Exception(reason);
+        }
+        unawaited(HapticFeedback.heavyImpact());
+        _printerStatus = PrinterStatus.connected;
+        _emit();
+      }, affectsPrinter: true);
+
+  String _studioFailureReason(Object error) {
+    if (error is PrintError) {
+      final known = PrinterErrorCode.fromValue(error.reasonId)?.description;
+      return 'The printer says: ${known ?? error.message}.';
+    }
+    if (error is TimeoutException) return 'The printer stopped answering.';
+    return 'The printer stopped partway. (${_errorText(error)})';
   }
 
   Future<void> _printOneLabel(QueueLabel item,

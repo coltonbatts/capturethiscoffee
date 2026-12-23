@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _session = ProductionSession(
   apiBase: 'https://coffee.capturethis.com',
@@ -69,7 +70,8 @@ class _OnlineApi extends CtcApi {
   void close() {}
 }
 
-ProductionBoard _board({String name = 'Review Day', String status = 'active'}) =>
+ProductionBoard _board(
+        {String name = 'Review Day', String status = 'active'}) =>
     boardFixture(
       name: name,
       status: status,
@@ -121,6 +123,7 @@ Future<void> _pumpApp(
     boardCacheRepository: cache,
     apiFactory: apiFactory,
   ));
+  await openCoffee(tester);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
 }
@@ -210,7 +213,8 @@ void main() {
     expect(find.textContaining('Jamie Example'), findsNothing);
   });
 
-  testWidgets('a successful refresh replaces the cached board and clears the '
+  testWidgets(
+      'a successful refresh replaces the cached board and clears the '
       'offline state', (tester) async {
     final cache = MemoryBoardCacheRepository(
       _cachedBoard(age: const Duration(hours: 3)),

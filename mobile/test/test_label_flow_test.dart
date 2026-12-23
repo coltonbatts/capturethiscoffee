@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _session = ProductionSession(
   apiBase: 'https://coffee.capturethis.com',
@@ -84,6 +85,7 @@ void main() {
       printRecoveryRepository: MemoryPrintRecoveryRepository(),
       apiFactory: _TestLabelApi.new,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.byKey(templateEntryKey), findsNothing);

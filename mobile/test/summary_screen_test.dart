@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _configuration = SupabaseConfiguration(
   url: 'https://capture-this.supabase.co',
@@ -96,6 +97,7 @@ void main() {
     final repository = MemoryWorkspaceRepository(
         days: [_day], boards: {'summary-day': _readyBoard});
     await tester.pumpWidget(_app(repository));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     await _openAndConfirm(tester, whileOpen: () async {
       final runtime =
@@ -123,6 +125,7 @@ void main() {
     );
 
     await tester.pumpWidget(_app(repository));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     await _openAndConfirm(tester);
 
@@ -141,6 +144,7 @@ void main() {
     );
 
     await tester.pumpWidget(_app(repository));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     await _openAndConfirm(tester);
 

@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _configuration = SupabaseConfiguration(
   url: 'https://fictional-review.supabase.co',
@@ -353,6 +354,8 @@ Future<void> _capture(
     RepaintBoundary(key: boundaryKey, child: app),
   );
   await tester.pumpAndSettle();
+  await openCoffee(tester);
+  await tester.pumpAndSettle();
   // Await asset decoding as well as animation; the old first screenshot
   // could capture empty smiley placeholders even though Simulator showed them.
   await tester.runAsync(() async {
@@ -462,6 +465,7 @@ void main() {
     await tester.pumpWidget(_authenticatedApp(
         offline: true,
         offlineMessage: 'Could not persist local recovery evidence.'));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
@@ -493,6 +497,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(_authenticatedApp(
           offline: true, mutations: [_uncertainPrintRecord()]));
+      await openCoffee(tester);
       await tester.pumpAndSettle();
       final navigator =
           tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -513,6 +518,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(_signInApp());
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     await tester.showKeyboard(find.byKey(const Key('sign-in-email')));
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);
@@ -521,6 +527,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_authenticatedApp());
+    await openCoffee(tester);
     await tester.pumpAndSettle();
     var navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
     navigator.pushNamed('/people');

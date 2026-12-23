@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'coffee_root.dart';
 import 'collect_screen.dart';
 import '../app_scope.dart';
 import '../setup_models.dart';
@@ -177,7 +178,7 @@ class _SetupRosterScreenState extends State<SetupRosterScreen> {
     final selected = await workspace.selectDay(widget.productionId);
     if (!selected || !mounted) return;
     final navigator = Navigator.of(context);
-    navigator.popUntil((route) => route.isFirst);
+    navigator.popUntil(CoffeeRoot.isRoot);
     navigator.pushNamed(CollectScreen.route);
   }
 }

@@ -69,14 +69,27 @@ Future<ProductionSupabaseDependencies> initializeProductionSupabase() async {
     return ProductionSupabaseDependencies(configuration: configuration);
   }
 
-  final instance = await Supabase.initialize(
-    url: configuration.parsedUrl!.toString(),
-    publishableKey: configuration.anonKey.trim(),
-    authOptions: FlutterAuthClientOptions(
-      localStorage: KeychainSupabaseLocalStorage(),
-      detectSessionInUri: false,
-    ),
-  );
+  final Supabase instance;
+  try {
+    instance = await Supabase.initialize(
+      url: configuration.parsedUrl!.toString(),
+      publishableKey: configuration.anonKey.trim(),
+      authOptions: FlutterAuthClientOptions(
+        localStorage: KeychainSupabaseLocalStorage(),
+        detectSessionInUri: false,
+      ),
+    );
+  } catch (_) {
+    // The label maker needs none of this and must still open.
+    return ProductionSupabaseDependencies(
+      configuration: configuration,
+      authRepository: MemoryAuthRepository(
+        signInFailure: const AuthRepositoryException(
+            'Coffee runs could not start. Close the app and open it again.',
+            kind: AuthFailureKind.other),
+      ),
+    );
+  }
   final client = instance.client;
   return ProductionSupabaseDependencies(
     configuration: configuration,

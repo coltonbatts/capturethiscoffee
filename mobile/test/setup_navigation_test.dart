@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/board_fixture.dart';
+import 'support/coffee_entry.dart';
 
 const _configuration = SupabaseConfiguration(
   url: 'https://fictional.supabase.co',
@@ -223,6 +224,7 @@ Future<void> _pumpApp(
     printRecoveryRepository: MemoryPrintRecoveryRepository(),
     legacyTestMode: false,
   ));
+  await openCoffee(tester);
   await _pumpFrames(tester);
 }
 

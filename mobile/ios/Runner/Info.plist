@@ -35,7 +35,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Capture This uses the camera to add a crew photo that helps invited operators identify roster members.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Capture This uses your photo library when you choose a crew photo for the private person directory.</string>
+	<string>Capture This uses the photos you choose to put pictures on labels, or to add a crew photo to the private person directory.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

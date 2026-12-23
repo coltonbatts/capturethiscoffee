@@ -14,6 +14,8 @@ import 'package:ctc_printer/workspace_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/coffee_entry.dart';
+
 const _configuration = SupabaseConfiguration(
   url: 'https://capture-this.supabase.co',
   anonKey: 'public-anon-key-for-tests-123456',
@@ -145,6 +147,7 @@ void main() {
       orderMutationOutboxRepository: durable,
       legacyTestMode: false,
     ));
+    await openCoffee(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);

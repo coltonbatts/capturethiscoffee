@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app_runtime.dart';
 import 'app_scope.dart';
@@ -9,27 +10,29 @@ import 'auth_repository.dart';
 import 'board_cache.dart';
 import 'print_recovery.dart';
 import 'printer_controller.dart';
+import 'printer_transport.dart';
 import 'setup_controller.dart';
 import 'setup_repository.dart';
 import 'screens/about_screen.dart';
-import 'screens/configuration_screen.dart';
+import 'screens/coffee_root.dart';
 import 'screens/collect_screen.dart';
 import 'screens/days_screen.dart';
-import 'screens/help_sheet.dart';
-import 'screens/home_screen.dart';
-import 'screens/link_screen.dart';
 import 'screens/people_screen.dart';
 import 'screens/print_screen.dart';
 import 'screens/recovery_screen.dart';
 import 'screens/roster_screen.dart';
-import 'screens/sign_in_screen.dart';
 import 'screens/summary_screen.dart';
 import 'session_controller.dart';
 import 'session_store.dart';
+import 'studio/studio_fonts.dart';
+import 'studio/studio_home_screen.dart';
+import 'studio/studio_library.dart';
+import 'studio/studio_print_controller.dart';
+import 'studio/studio_print_journal.dart';
+import 'studio/studio_store.dart';
 import 'supabase_bootstrap.dart';
 import 'supabase_config.dart';
 import 'theme.dart';
-import 'widgets/brand_mark.dart';
 import 'workspace_controller.dart';
 import 'workspace_repository.dart';
 
@@ -49,6 +52,9 @@ class PrinterApp extends StatefulWidget {
     this.boardCacheRepository,
     this.apiFactory,
     this.legacyTestMode,
+    this.studioStore,
+    this.studioJournalStore,
+    this.printerTransport,
   });
 
   final ProductionSupabaseDependencies? productionDependencies;
@@ -68,12 +74,18 @@ class PrinterApp extends StatefulWidget {
   final CtcApiFactory? apiFactory;
   final bool? legacyTestMode;
 
+  final StudioStore? studioStore;
+  final StudioPrintJournalStore? studioJournalStore;
+  final PrinterTransport? printerTransport;
+
   @override
   State<PrinterApp> createState() => _PrinterAppState();
 }
 
 class _PrinterAppState extends State<PrinterApp> {
   late final AppRuntime _runtime;
+  late final StudioPrintController _studio;
+  late final StudioLibrary _library;
 
   @override
   void initState() {
@@ -116,6 +128,7 @@ class _PrinterAppState extends State<PrinterApp> {
       printRecoveryRepository: widget.printRecoveryRepository,
       mutationOutbox:
           widget.printRecoveryRepository == null ? mutationOutbox : null,
+      transport: widget.printerTransport,
     );
     _runtime = AppRuntime(
       configuration: configuration,
@@ -124,11 +137,28 @@ class _PrinterAppState extends State<PrinterApp> {
       workspace: workspace,
       printer: printer,
     );
+    _studio = StudioPrintController(
+      printer,
+      widget.studioJournalStore ??
+          (production != null
+              ? PreferencesStudioPrintJournalStore()
+              : MemoryStudioPrintJournalStore()),
+    );
+    registerFontLicenses();
+    _library = StudioLibrary(widget.studioStore ??
+        (production != null
+            ? FileStudioStore(getApplicationDocumentsDirectory)
+            : MemoryStudioStore()));
+    // Not chained to the coffee side: labels must work even if it never loads.
+    unawaited(_studio.start());
+    unawaited(_library.load());
     unawaited(_runtime.start());
   }
 
   @override
   void dispose() {
+    _studio.dispose();
+    _library.dispose();
     _runtime.dispose();
     super.dispose();
   }
@@ -141,8 +171,9 @@ class _PrinterAppState extends State<PrinterApp> {
         title: 'Capture This',
         debugShowCheckedModeBanner: false,
         theme: buildCaptureTheme(),
-        home: const RootScreen(),
+        home: RootScreen(studio: _studio, library: _library),
         routes: {
+          CoffeeRoot.route: (_) => const CoffeeRoot(),
           DaysScreen.route: (_) => const DaysScreen(popAfterSelection: true),
           PeopleScreen.route: (_) => const PeopleScreen(),
           CollectScreen.route: (_) => const CollectScreen(),
@@ -157,43 +188,20 @@ class _PrinterAppState extends State<PrinterApp> {
   }
 }
 
+/// Always the label maker, whatever the coffee side is doing: signed out,
+/// offline, still loading or not set up at all.
 class RootScreen extends StatelessWidget {
-  const RootScreen({super.key});
+  const RootScreen({super.key, required this.studio, required this.library});
+
+  final StudioPrintController studio;
+  final StudioLibrary library;
 
   @override
-  Widget build(BuildContext context) {
-    final runtime = PrinterScope.runtimeOf(context);
-    final session = runtime.session;
-    final workspace = runtime.workspace;
-
-    if (runtime.showLegacy) {
-      if (workspace.loadingLegacy) return const _OpeningScreen();
-      if (workspace.legacySession == null) {
-        return LinkScreen(
-          onShowHelp: () => showQuickStart(context),
-          onBackToSignIn: runtime.legacyOnly ? null : runtime.leaveLegacy,
-        );
-      }
-      return const HomeScreen();
-    }
-
-    if (session.status == SessionStatus.restoring) {
-      return const _OpeningScreen();
-    }
-    if (!runtime.isConfigured) return const ConfigurationScreen();
-    if (!session.isSignedIn) return const SignInScreen();
-    if (workspace.hasSelectedBoard) return const HomeScreen();
-    return const DaysScreen();
-  }
-}
-
-class _OpeningScreen extends StatelessWidget {
-  const _OpeningScreen();
-
-  @override
-  Widget build(BuildContext context) => const Scaffold(
-        body: Center(
-          child: BrandPulse(size: 76, semanticLabel: 'Opening Capture This'),
-        ),
+  Widget build(BuildContext context) => StudioHomeScreen(
+        studio: studio,
+        library: library,
+        coffeeNeedsCheck:
+            PrinterScope.of(context).currentRecoveryRecords.isNotEmpty,
+        onOpenCoffee: () => Navigator.of(context).pushNamed(CoffeeRoot.route),
       );
 }
