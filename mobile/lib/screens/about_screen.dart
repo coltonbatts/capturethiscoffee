@@ -15,7 +15,7 @@ import '../widgets/yellow_band.dart';
 const templateEntryKey = Key('home-template-entry');
 const testLabelActionKey = Key('home-test-label-action');
 
-const String kAppVersion = '1.0.0 (14)';
+const String kAppVersion = '1.0.0 (15)';
 
 final _privacyUri = Uri.parse('https://coffee.capturethis.com/privacy');
 final _supportUri = Uri.parse('https://coffee.capturethis.com/support');
