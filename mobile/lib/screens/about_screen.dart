@@ -52,9 +52,8 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Production coffee, organized for production crews. '
-              'Prepare a day, collect orders, print one label at a time, '
-              'share the summary, and close out from the workspace.',
+              'Make and print your own labels. '
+              'Shoot-day coffee orders are in here too.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
