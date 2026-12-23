@@ -58,6 +58,15 @@ flutter:
     - family: GeistMono
       fonts:
         - asset: assets/fonts/GeistMono-Variable.ttf
+    # INTERFACE capitals, matching capturethis.com. Lowercase letters draw as
+    # capitals. Rebuilt by tool/make_caps_fonts.py from the Archivo Expanded and
+    # Geist files, under the same OFL licenses. Never use these on a label.
+    - family: CaptureHeadline
+      fonts:
+        - asset: assets/fonts/CaptureHeadline.ttf
+    - family: CaptureMenu
+      fonts:
+        - asset: assets/fonts/CaptureMenu.ttf
 
     # LABEL type. Not interface type — this family must never be used for UI,
     # and Geist must never reach a label. The separation is enforced by

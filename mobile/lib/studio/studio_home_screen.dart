@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/yellow_band.dart';
 import 'studio_document.dart';
 import 'studio_editor_screen.dart';
 import 'studio_library.dart';
@@ -46,8 +47,11 @@ class StudioHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          titleSpacing: 20,
-          title: const BrandAppBarTitle(detail: 'Label maker'),
+          titleSpacing: 15,
+          title: const Padding(
+            padding: EdgeInsets.only(right: 5),
+            child: BrandAppBarTitle(detail: 'Label maker', atEnd: true),
+          ),
         ),
         bottomNavigationBar:
             _CoffeeEntry(onTap: onOpenCoffee, needsCheck: coffeeNeedsCheck),
@@ -64,43 +68,61 @@ class StudioHomeScreen extends StatelessWidget {
 
     return CustomScrollView(
       slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          sliver: SliverList.list(children: [
-            if (studio.needsAnswer) ...[
-              StudioPrintQuestion(onAnswer: studio.resolve),
-              const SizedBox(height: 24),
+        SliverList.list(children: [
+          if (studio.needsAnswer)
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                  border:
+                      Border(bottom: BorderSide(color: CaptureColors.rule))),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: StudioPrintQuestion(onAnswer: studio.resolve),
+              ),
+            ),
+          YellowBand(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+            children: [
+              // The app bar already says it out loud.
+              const ExcludeSemantics(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: 480,
+                    child: FittedBox(
+                      fit: BoxFit.fitWidth,
+                      child: Text('Capture This',
+                          softWrap: false, style: CaptureType.hero),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                key: const Key('new-label'),
+                style: CaptureButtons.accent,
+                onPressed: () => _open(context),
+                icon: const Icon(Icons.add),
+                label: const Text('New label'),
+              ),
             ],
-            FilledButton.icon(
-              key: const Key('new-label'),
-              style: CaptureButtons.accent,
-              onPressed: () => _open(context),
-              icon: const Icon(Icons.add),
-              label: const Text('New label'),
-            ),
-            const SizedBox(height: 28),
-            Semantics(
-              header: true,
-              child: Text('Start from', style: CaptureType.pageTitle),
-            ),
+          ),
+        ]),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+          sliver: SliverList.list(children: [
+            const Headline('Start from', style: CaptureType.sectionTitle),
             const SizedBox(height: 14),
             _Starters(studioStarters,
                 pictures: library.pictures,
                 onOpen: (starter) => _open(context, starter: starter)),
             const SizedBox(height: 28),
-            Semantics(
-              header: true,
-              child: Text('Signature', style: CaptureType.pageTitle),
-            ),
+            const Headline('Signature', style: CaptureType.sectionTitle),
             const SizedBox(height: 14),
             _Starters(studioSignatureStarters,
                 pictures: library.pictures,
                 onOpen: (starter) => _open(context, starter: starter)),
             const SizedBox(height: 28),
-            Semantics(
-              header: true,
-              child: Text('Your labels', style: CaptureType.pageTitle),
-            ),
+            const Headline('Your labels', style: CaptureType.sectionTitle),
             if (library.error case final error?) ...[
               const SizedBox(height: 8),
               Semantics(
@@ -201,28 +223,21 @@ class _LabelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: CaptureColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: CaptureRadii.cardBorder,
-          side: const BorderSide(color: CaptureColors.rule),
-        ),
-        clipBehavior: Clip.antiAlias,
+        type: MaterialType.transparency,
         child: InkWell(
           key: Key('label-${label.id}'),
           onTap: onOpen,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Thumbnail(label.elements, library.pictures),
-              const Divider(height: 1),
+              _Framed(_Thumbnail(label.elements, library.pictures)),
               Row(
                 children: [
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(label.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall),
+                        style: Theme.of(context).textTheme.bodySmall),
                   ),
                   PopupMenuButton<_LabelAction>(
                     key: Key('label-menu-${label.id}'),
@@ -279,37 +294,45 @@ class _StartersState extends State<_Starters> {
                 padding: const EdgeInsets.only(right: 12),
                 child: SizedBox(
                   width: 168,
-                  child: Material(
-                    color: CaptureColors.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: CaptureRadii.cardBorder,
-                      side: const BorderSide(color: CaptureColors.rule),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Semantics(
-                        button: true,
-                        child: InkWell(
-                          key: Key('starter-${starter.name}'),
-                          onTap: () => widget.onOpen(starter),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _Thumbnail(starter.elements, widget.pictures),
-                              const Divider(height: 1),
-                              Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(starter.name,
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall),
-                              ),
-                            ],
-                          ),
-                        )),
-                  ),
+                  child: Semantics(
+                      button: true,
+                      child: InkWell(
+                        key: Key('starter-${starter.name}'),
+                        onTap: () => widget.onOpen(starter),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _Framed(
+                                _Thumbnail(starter.elements, widget.pictures)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Text(starter.name,
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodySmall),
+                            ),
+                          ],
+                        ),
+                      )),
                 ),
               ),
           ],
         ),
+      );
+}
+
+/// A thin black line around a label picture, like the photos on the site.
+class _Framed extends StatelessWidget {
+  const _Framed(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: const BoxDecoration(
+            border:
+                Border.fromBorderSide(BorderSide(color: CaptureColors.rule))),
+        child: child,
       );
 }
 
@@ -412,8 +435,7 @@ class _CoffeeEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: CaptureColors.surface,
-        shape: const Border(top: BorderSide(color: CaptureColors.rule)),
+        color: CaptureColors.ink,
         child: Semantics(
             button: true,
             child: InkWell(
@@ -426,23 +448,27 @@ class _CoffeeEntry extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                   child: Row(
                     children: [
-                      const Icon(Icons.local_cafe_outlined),
-                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Shoot day coffee',
-                                style: Theme.of(context).textTheme.titleMedium),
-                            if (needsCheck)
+                                textScaler: Headline.scalerOf(context),
+                                style: CaptureType.cardTitle
+                                    .copyWith(color: CaptureColors.yellow)),
+                            if (needsCheck) ...[
+                              const SizedBox(height: 4),
                               const Text('A coffee label needs a check',
-                                  style:
-                                      TextStyle(color: CaptureColors.danger)),
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700)),
+                            ],
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right),
+                      const Icon(Icons.arrow_forward,
+                          color: CaptureColors.yellow),
                     ],
                   ),
                 ),

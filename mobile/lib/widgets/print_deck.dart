@@ -15,6 +15,7 @@ import '../theme.dart';
 import 'brand_mark.dart';
 import 'motion.dart';
 import 'label_preview.dart';
+import 'yellow_band.dart';
 
 /// Why printing is unavailable, in the order the operator must resolve it.
 enum DeckBlock {
@@ -147,15 +148,13 @@ class _PrintDeckState extends State<PrintDeck>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        YellowBand(children: [_header(theme)]),
+        PageBody(
           children: [
-            _header(theme),
             if (widget.statusLabel != null) ...[
-              const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Chip(
@@ -164,8 +163,8 @@ class _PrintDeckState extends State<PrintDeck>
                   visualDensity: VisualDensity.compact,
                 ),
               ),
+              const SizedBox(height: 14),
             ],
-            const SizedBox(height: 14),
             _progress(theme),
             if (widget.staleNotice != null) ...[
               const SizedBox(height: 14),
@@ -175,9 +174,10 @@ class _PrintDeckState extends State<PrintDeck>
             _stage(theme),
             const SizedBox(height: 16),
             _primaryAction(),
+            const SizedBox(height: 24),
           ],
         ),
-      ),
+      ],
     );
   }
 
@@ -188,11 +188,8 @@ class _PrintDeckState extends State<PrintDeck>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                widget.productionName,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 1),
+              Headline(widget.productionName, style: CaptureType.sectionTitle),
+              const SizedBox(height: 8),
               Text(widget.syncLabel, style: theme.textTheme.bodySmall),
             ],
           ),
@@ -223,7 +220,7 @@ class _PrintDeckState extends State<PrintDeck>
       children: [
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 7,
+          spacing: 12,
           runSpacing: 4,
           children: [
             // Counts down rather than snapping — the number is the operator's
@@ -240,7 +237,6 @@ class _PrintDeckState extends State<PrintDeck>
                 style: CaptureType.statNumber,
               ),
             ),
-            const SizedBox(width: 7),
             Text(
               widget.pending == 1 ? 'label left' : 'labels left',
               style: theme.textTheme.bodyMedium
@@ -255,7 +251,6 @@ class _PrintDeckState extends State<PrintDeck>
         ),
         const SizedBox(height: 10),
         ClipRRect(
-          borderRadius: BorderRadius.circular(3),
           child: TweenAnimationBuilder<double>(
             tween: Tween(
               end: widget.total == 0 ? 0 : widget.printed / widget.total,
@@ -263,7 +258,7 @@ class _PrintDeckState extends State<PrintDeck>
             duration: motionDuration(context, CaptureMotion.slow),
             curve: CaptureMotion.ease,
             builder: (context, value, _) =>
-                LinearProgressIndicator(value: value, minHeight: 4),
+                LinearProgressIndicator(value: value, minHeight: 6),
           ),
         ),
       ],
@@ -281,9 +276,13 @@ class _PrintDeckState extends State<PrintDeck>
               AnimatedSwitcher(
                 duration: motionDuration(context, CaptureMotion.base),
                 switchInCurve: CaptureMotion.ease,
-                child: LabelPreview(
+                child: ColoredBox(
                   key: ValueKey(label.orderNumber + label.personName),
-                  content: label,
+                  color: CaptureColors.yellow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: LabelPreview(content: label),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -318,7 +317,7 @@ class _PrintDeckState extends State<PrintDeck>
                   ),
                 );
               },
-              child: const Center(child: BrandMark(size: 96)),
+              child: const Center(child: BareSmiley(size: 96)),
             ),
           ),
         ),
@@ -333,10 +332,11 @@ class _PrintDeckState extends State<PrintDeck>
       padding: const EdgeInsets.symmetric(vertical: 26),
       child: Column(
         children: [
-          BrandMark(size: everythingPrinted ? 92 : 56),
+          BareSmiley(size: everythingPrinted ? 92 : 56),
           const SizedBox(height: 18),
           Text(
             everythingPrinted ? "That's the day." : 'Nothing to print yet',
+            textScaler: Headline.scalerOf(context),
             style: theme.textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),

@@ -7,14 +7,13 @@
 //
 // The failure this is really aimed at: someone replaces the variable TTF with
 // a static instance. Nothing throws, nothing looks obviously broken, and every
-// off-scale weight the design depends on (460, 650, 750) silently collapses to
-// the nearest static face. The splash headline quietly stops being a splash
-// headline.
+// weight silently collapses to the nearest static face.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ctc_printer/studio/studio_fonts.dart';
 import 'package:ctc_printer/theme.dart';
 
 Future<void> _loadInterfaceFonts() async {
@@ -23,6 +22,12 @@ Future<void> _loadInterfaceFonts() async {
       .load();
   await (FontLoader(kInterfaceMonoFont)
         ..addFont(rootBundle.load('assets/fonts/GeistMono-Variable.ttf')))
+      .load();
+  await (FontLoader(kHeadlineFont)
+        ..addFont(rootBundle.load('assets/fonts/CaptureHeadline.ttf')))
+      .load();
+  await (FontLoader(kMenuFont)
+        ..addFont(rootBundle.load('assets/fonts/CaptureMenu.ttf')))
       .load();
 }
 
@@ -40,11 +45,34 @@ void main() {
 
   const sample = 'Coffee, ready for set.';
 
-  test('the interface font is not the label font', () {
+  test('interface fonts and label fonts never mix', () {
     // The invariant that protects physical output. Interface type and label
     // type must never be the same family, in either direction.
-    expect(kInterfaceFont, isNot(equals('Arial')));
-    expect(kInterfaceMonoFont, isNot(equals('Arial')));
+    const interface = {
+      kInterfaceFont,
+      kInterfaceMonoFont,
+      kHeadlineFont,
+      kMenuFont,
+      kTypewriterFont,
+    };
+    final labels = {
+      'Arial',
+      for (final font in StudioFont.values) font.family,
+    };
+    expect(interface.intersection(labels), isEmpty);
+  });
+
+  test('headline and menu fonts draw every letter as a capital', () {
+    for (final family in [kHeadlineFont, kMenuFont]) {
+      final style = TextStyle(fontFamily: family, fontSize: 32);
+      const words = 'Your labels café';
+      expect(_widthOf(words, style),
+          closeTo(_widthOf(words.toUpperCase(), style), 0.01),
+          reason: '$family should come from tool/make_caps_fonts.py.');
+      expect(_widthOf(words, style),
+          isNot(closeTo(_widthOf(words, const TextStyle(fontSize: 32)), 0.01)),
+          reason: '$family did not load.');
+    }
   });
 
   test('Geist renders differently from the fallback font', () {
@@ -64,11 +92,8 @@ void main() {
   });
 
   test('the weight axis responds across the range the design uses', () {
-    // Each of these weights is load-bearing somewhere: 460 in the splash
-    // supporting line, 600 across the type scale, 650 on the hero action,
-    // 750 in the splash headline.
     final widths = <double, double>{
-      for (final w in <double>[400, 460, 600, 650, 750])
+      for (final w in <double>[400, 600, 750])
         w: _widthOf(
           sample,
           TextStyle(
@@ -118,10 +143,10 @@ void main() {
   });
 
   test('the type scale keeps tracking proportional to size', () {
-    // letterSpacing is in logical pixels here while the web specifies em, so
+    // letterSpacing is in logical pixels here while the site specifies em, so
     // every value is size * em. This is the one arithmetic trap in theme.dart:
     // change a font size without recomputing tracking and the headline
-    // silently drifts off the web's -0.055em.
+    // silently drifts off the site's -0.08em.
     void expectEm(TextStyle style, double em, String name) {
       expect(
         style.letterSpacing! / style.fontSize!,
@@ -130,12 +155,15 @@ void main() {
       );
     }
 
-    expectEm(CaptureType.hero, -0.075, 'hero');
-    expectEm(CaptureType.pageTitle, -0.055, 'pageTitle');
-    expectEm(CaptureType.textTheme.headlineLarge!, -0.055, 'headlineLarge');
-    expectEm(CaptureType.textTheme.headlineMedium!, -0.055, 'headlineMedium');
+    expectEm(CaptureType.hero, -0.08, 'hero');
+    expectEm(CaptureType.pageTitle, -0.08, 'pageTitle');
+    expectEm(CaptureType.sectionTitle, -0.08, 'sectionTitle');
+    expectEm(CaptureType.cardTitle, -0.08, 'cardTitle');
+    expectEm(CaptureType.rowTitle, -0.08, 'rowTitle');
+    expectEm(CaptureType.statNumber, -0.08, 'statNumber');
+    expectEm(CaptureType.action, -0.05, 'action');
+    expectEm(CaptureType.menu, 0.02, 'menu');
     expectEm(CaptureType.rowName, -0.035, 'rowName');
-    expectEm(CaptureType.statNumber, -0.04, 'statNumber');
   });
 
   test('the animated count uses tabular figures', () {

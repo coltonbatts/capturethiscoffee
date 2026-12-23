@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../theme.dart';
+import '../widgets/yellow_band.dart';
 import 'studio_canvas.dart';
 import 'studio_document.dart';
 import 'studio_editor_controller.dart';
@@ -308,22 +309,28 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
                 math.max(120.0, space.maxHeight * .5));
             return Column(
               children: [
-                SizedBox(
+                Container(
                   height: height,
-                  width:
-                      math.min(space.maxWidth, StudioCanvas.widthFor(height)),
-                  child: StudioCanvas(
-                    editor: _editor,
-                    pictures: widget.library.pictures,
-                    preview: _preview,
-                    onDragging: _setDragging,
-                    onEditText: _editText,
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  color: CaptureColors.yellow,
+                  child: SizedBox(
+                    width:
+                        math.min(space.maxWidth, StudioCanvas.widthFor(height)),
+                    child: StudioCanvas(
+                      editor: _editor,
+                      pictures: widget.library.pictures,
+                      preview: _preview,
+                      onDragging: _setDragging,
+                      onEditText: _editText,
+                    ),
                   ),
                 ),
+                const Divider(color: CaptureColors.rule),
                 Expanded(
                   child: ListView(
                     controller: _panel,
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                     children: [
                       if (message != null)
                         Padding(
@@ -341,7 +348,7 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
                       ],
                       ..._selectedControls(),
                       _addControls(),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 22),
                       _graphicControls(),
                     ],
                   ),
@@ -355,9 +362,10 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
                       child: const Text('Done'),
                     ),
                   )
-                else
+                else ...[
+                  const Divider(color: CaptureColors.rule),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                     child: SizedBox(
                       width: double.infinity,
                       child: FilledButton(
@@ -373,6 +381,7 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
                       ),
                     ),
                   ),
+                ],
               ],
             );
           },
@@ -434,7 +443,7 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
             index > 0 ? () => _editor.reorder(-1) : null),
         _action('Delete', Icons.delete_outline, _editor.delete),
       ]),
-      const Divider(height: 24),
+      const Divider(height: 32, color: CaptureColors.rule),
     ];
   }
 
@@ -520,14 +529,20 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
   Widget _action(String name, IconData icon, VoidCallback? onPressed) =>
       IconButton(tooltip: name, onPressed: onPressed, icon: Icon(icon));
 
+  Widget _group(String name, List<Widget> buttons) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Headline(name, style: CaptureType.rowTitle),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: buttons),
+        ],
+      );
+
   Widget _addControls() {
     const x = studioLabelWidth / 2, y = studioLabelHeight / 2;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('Add', style: Theme.of(context).textTheme.titleSmall),
+    return _group(
+      'Add',
+      [
         OutlinedButton.icon(
           key: const Key('add-picture'),
           onPressed: _adding ? null : () => unawaited(_addPicture()),
@@ -577,12 +592,9 @@ class _StudioEditorScreenState extends State<StudioEditorScreen>
   /// Capture This artwork, ready to drop on any label.
   Widget _graphicControls() {
     const x = studioLabelWidth / 2, y = studioLabelHeight / 2;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('Graphics', style: Theme.of(context).textTheme.titleSmall),
+    return _group(
+      'Graphics',
+      [
         OutlinedButton.icon(
           key: const Key('add-wordmark'),
           onPressed: () => _editor.add(const StudioText('CAPTURE THIS',

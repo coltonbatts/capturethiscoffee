@@ -13,6 +13,7 @@ import 'package:ctc_printer/screens/home_screen.dart';
 import 'package:ctc_printer/screens/summary_screen.dart';
 import 'package:ctc_printer/session_store.dart';
 import 'package:ctc_printer/supabase_config.dart';
+import 'package:ctc_printer/theme.dart';
 import 'package:ctc_printer/workspace_models.dart';
 import 'package:ctc_printer/workspace_repository.dart';
 import 'package:ctc_printer/widgets/label_preview.dart';
@@ -93,6 +94,18 @@ Future<void> _loadScreenshotFonts() async {
   await Future.wait([
     (FontLoader('Geist')
           ..addFont(rootBundle.load('assets/fonts/Geist-Variable.ttf')))
+        .load(),
+    (FontLoader(kHeadlineFont)
+          ..addFont(rootBundle.load('assets/fonts/CaptureHeadline.ttf')))
+        .load(),
+    (FontLoader(kMenuFont)
+          ..addFont(rootBundle.load('assets/fonts/CaptureMenu.ttf')))
+        .load(),
+    // The phone supplies Courier itself; macOS carries the same typeface.
+    (FontLoader(kTypewriterFont)
+          ..addFont(File('/System/Library/Fonts/Courier.ttc')
+              .readAsBytes()
+              .then(ByteData.sublistView)))
         .load(),
     (FontLoader('GeistMono')
           ..addFont(rootBundle.load('assets/fonts/GeistMono-Variable.ttf')))
@@ -532,6 +545,8 @@ void main() {
     var navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
     navigator.pushNamed('/people');
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('people-search')), 120,
+        scrollable: find.byType(Scrollable).first);
     await tester.showKeyboard(find.byKey(const Key('people-search')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'People keyboard');

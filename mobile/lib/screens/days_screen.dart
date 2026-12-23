@@ -9,6 +9,7 @@ import 'coffee_root.dart';
 import 'day_editor_screen.dart';
 import 'people_screen.dart';
 import 'setup_roster_screen.dart';
+import '../widgets/yellow_band.dart';
 
 class DaysScreen extends StatelessWidget {
   const DaysScreen({
@@ -65,74 +66,77 @@ class DaysScreen extends StatelessWidget {
               child: RefreshIndicator(
                 onRefresh: () => workspace.refreshDays(),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 40),
+                  padding: const EdgeInsets.only(bottom: 40),
                   children: [
-                    Text('Choose a day', style: CaptureType.pageTitle),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Select a prepared day, or create and organize one here.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      key: const Key('create-day'),
-                      style: CaptureButtons.accent,
-                      onPressed: workspace.busy
-                          ? null
-                          : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const DayEditorScreen(
-                                    openRosterAfterSave: true,
+                    YellowBand(title: 'Choose a day', children: [
+                      Text(
+                        'Select a prepared day, or create and organize one here.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        key: const Key('create-day'),
+                        style: CaptureButtons.accent,
+                        onPressed: workspace.busy
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const DayEditorScreen(
+                                      openRosterAfterSave: true,
+                                    ),
                                   ),
                                 ),
-                              ),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Create a day'),
-                    ),
-                    if (workspace.error != null) ...[
-                      const SizedBox(height: 16),
-                      _WorkspaceMessage(
-                        message: workspace.error!,
-                        onDismiss: workspace.dismissError,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Create a day'),
                       ),
-                    ],
-                    const SizedBox(height: 28),
-                    if (workspace.days.isEmpty && !workspace.loadingDays)
-                      const _EmptyDays()
-                    else ...[
-                      if (grouped.active.isNotEmpty)
-                        _DaySection(
-                          title: 'Today',
-                          days: grouped.active,
-                          selectedDayId: workspace.selectedDayId,
-                          onSelected: (id) => _select(context, id),
-                          onSetup: (id) => _setup(context, id),
+                    ]),
+                    const SizedBox(height: 22),
+                    ...inset([
+                      if (workspace.error != null) ...[
+                        _WorkspaceMessage(
+                          message: workspace.error!,
+                          onDismiss: workspace.dismissError,
                         ),
-                      if (grouped.planning.isNotEmpty)
-                        _DaySection(
-                          title: 'Coming up',
-                          days: grouped.planning,
-                          selectedDayId: workspace.selectedDayId,
-                          onSelected: (id) => _select(context, id),
-                          onSetup: (id) => _setup(context, id),
+                        const SizedBox(height: 22),
+                      ],
+                      if (workspace.days.isEmpty && !workspace.loadingDays)
+                        const _EmptyDays()
+                      else ...[
+                        if (grouped.active.isNotEmpty)
+                          _DaySection(
+                            title: 'Today',
+                            days: grouped.active,
+                            selectedDayId: workspace.selectedDayId,
+                            onSelected: (id) => _select(context, id),
+                            onSetup: (id) => _setup(context, id),
+                          ),
+                        if (grouped.planning.isNotEmpty)
+                          _DaySection(
+                            title: 'Coming up',
+                            days: grouped.planning,
+                            selectedDayId: workspace.selectedDayId,
+                            onSelected: (id) => _select(context, id),
+                            onSetup: (id) => _setup(context, id),
+                          ),
+                        if (grouped.complete.isNotEmpty)
+                          _DaySection(
+                            title: 'Done',
+                            days: grouped.complete,
+                            selectedDayId: workspace.selectedDayId,
+                            onSelected: (id) => _select(context, id),
+                            onSetup: (id) => _setup(context, id),
+                          ),
+                      ],
+                      const SizedBox(height: 20),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed:
+                              workspace.busy ? null : runtime.enterLegacy,
+                          icon: const Icon(Icons.link, size: 18),
+                          label: const Text('Advanced link'),
                         ),
-                      if (grouped.complete.isNotEmpty)
-                        _DaySection(
-                          title: 'Done',
-                          days: grouped.complete,
-                          selectedDayId: workspace.selectedDayId,
-                          onSelected: (id) => _select(context, id),
-                          onSetup: (id) => _setup(context, id),
-                        ),
-                    ],
-                    const SizedBox(height: 20),
-                    Center(
-                      child: TextButton.icon(
-                        onPressed: workspace.busy ? null : runtime.enterLegacy,
-                        icon: const Icon(Icons.link, size: 18),
-                        label: const Text('Advanced link'),
                       ),
-                    ),
+                    ]),
                   ],
                 ),
               ),
@@ -223,11 +227,11 @@ class _DayCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Pressable(
         child: Material(
-          color: CaptureColors.surface,
+          color: selected ? CaptureColors.yellow : CaptureColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: CaptureRadii.cardBorder,
             side: BorderSide(
-              color: selected ? CaptureColors.ink : CaptureColors.ruleSoft,
+              color: CaptureColors.rule,
               width: selected ? 2 : 1,
             ),
           ),
@@ -240,16 +244,9 @@ class _DayCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    width: 4,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? CaptureColors.yellow
-                          : _statusColor(day.status),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(CaptureRadii.card),
-                        bottomLeft: Radius.circular(CaptureRadii.card),
-                      ),
-                    ),
+                    width: 5,
+                    color:
+                        selected ? CaptureColors.ink : _statusColor(day.status),
                   ),
                   Expanded(
                     child: Padding(
@@ -319,8 +316,7 @@ class _ProgressLine extends StatelessWidget {
         const SizedBox(height: 4),
         LinearProgressIndicator(
           value: value.clamp(0, 1),
-          minHeight: 3,
-          borderRadius: BorderRadius.circular(2),
+          minHeight: 4,
         ),
       ],
     );
@@ -363,7 +359,7 @@ class _EmptyDays extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
         children: [
-          const BrandMark(size: 84),
+          const BareSmiley(size: 84),
           const SizedBox(height: 20),
           Text('No days found', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
@@ -381,7 +377,7 @@ class _EmptyDays extends StatelessWidget {
 Color _statusColor(String status) => switch (status) {
       'active' => CaptureColors.ink,
       'complete' => CaptureColors.zinc400,
-      _ => CaptureColors.amber,
+      _ => CaptureColors.attention,
     };
 
 String _dateLabel(DateTime date) {

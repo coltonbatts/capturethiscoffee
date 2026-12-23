@@ -94,7 +94,10 @@ Future<void> _work(WidgetTester tester) async {
 }
 
 Future<void> _menu(WidgetTester tester, String id, String action) async {
-  await tester.tap(find.byKey(Key('label-menu-$id')));
+  final menu = find.byKey(Key('label-menu-$id'));
+  await tester.ensureVisible(menu);
+  await tester.pumpAndSettle();
+  await tester.tap(menu);
   await tester.pumpAndSettle();
   await tester.tap(find.text(action));
   await tester.pumpAndSettle();
@@ -226,6 +229,8 @@ void main() {
     expect(saved.text, 'Jamie');
 
     // Its name opens it, not only its picture.
+    await tester.ensureVisible(find.text('Jamie'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Jamie'));
     await tester.pumpAndSettle();
     expect(

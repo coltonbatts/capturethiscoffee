@@ -10,6 +10,7 @@ import '../widgets/day_navigation.dart';
 import '../app_scope.dart';
 import '../widgets/print_deck.dart';
 import '../widgets/status_banners.dart';
+import '../widgets/yellow_band.dart';
 
 class PrintScreen extends StatelessWidget {
   const PrintScreen({super.key});
@@ -43,15 +44,18 @@ class PrintScreen extends StatelessWidget {
                   if (!controller.busy) await controller.refreshBoard();
                 },
                 child: ListView(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.only(bottom: 24),
                   children: [
                     if (controller.currentRecoveryRecords.isNotEmpty)
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            Navigator.of(context).pushNamed('/recovery'),
-                        icon: const Icon(Icons.report_problem_outlined),
-                        label: Text(
-                            'Labels that need a check (${controller.currentRecoveryRecords.length})'),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                        child: OutlinedButton.icon(
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed('/recovery'),
+                          icon: const Icon(Icons.report_problem_outlined),
+                          label: Text(
+                              'Labels that need a check (${controller.currentRecoveryRecords.length})'),
+                        ),
                       ),
                     PrintDeck(
                       productionName: controller.queue?.productionName ??
@@ -82,10 +86,14 @@ class PrintScreen extends StatelessWidget {
                       onDisconnect: controller.disconnectPrinter,
                       onRefresh: () => controller.refreshBoard(),
                     ),
-                    if (controller.operatorError != null)
-                      OperatorErrorBanner(controller: controller),
-                    InactiveProductionCard(controller: controller),
-                    ActivityLog(controller: controller),
+                    ...inset([
+                      if (controller.operatorError != null) ...[
+                        OperatorErrorBanner(controller: controller),
+                        const SizedBox(height: 12),
+                      ],
+                      InactiveProductionCard(controller: controller),
+                      ActivityLog(controller: controller),
+                    ]),
                   ],
                 ),
               ),

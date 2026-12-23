@@ -9,6 +9,7 @@ import '../setup_models.dart';
 import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/setup_widgets.dart';
+import '../widgets/yellow_band.dart';
 
 class PersonEditorScreen extends StatefulWidget {
   const PersonEditorScreen({
@@ -90,124 +91,126 @@ class _PersonEditorScreenState extends State<PersonEditorScreen> {
               child: Form(
                 key: _formKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 120),
+                  padding: const EdgeInsets.only(bottom: 120),
                   children: [
-                    Text(
-                      editing ? 'Person details' : 'Add someone',
-                      style: CaptureType.pageTitle,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      quickAdd
-                          ? 'Create the person and their initial order in one online step.'
-                          : 'Usuals help the operator move faster without pre-filling an order.',
-                    ),
-                    const SizedBox(height: 18),
-                    SetupFailurePanel(
-                      controller: controller,
-                      onRetry: _save,
-                    ),
-                    if (controller.failure != null) const SizedBox(height: 16),
-                    _PhotoField(
-                      controller: controller,
-                      person: widget.person,
-                      preview: _photoPreview,
-                      hasPhoto: _photoReference.isNotEmpty,
-                      onCamera: controller.busy
-                          ? null
-                          : () => _choosePhoto(ImageSource.camera),
-                      onLibrary: controller.busy
-                          ? null
-                          : () => _choosePhoto(ImageSource.gallery),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      key: const Key('person-name'),
-                      controller: _name,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Name'),
-                      validator: (value) =>
-                          normalizeSetupName(value ?? '').isEmpty
-                              ? 'Name is required.'
-                              : null,
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<SetupPersonType>(
-                      initialValue: _type,
-                      decoration: const InputDecoration(labelText: 'Type'),
-                      items: [
-                        for (final type in SetupPersonType.values)
-                          DropdownMenuItem(
-                            value: type,
-                            child: Text(type.label),
+                    YellowBand(
+                        title: editing ? 'Person details' : 'Add someone',
+                        children: [
+                          Text(
+                            quickAdd
+                                ? 'Create the person and their initial order in one online step.'
+                                : 'Usuals help the operator move faster without pre-filling an order.',
                           ),
-                      ],
-                      onChanged: controller.busy
-                          ? null
-                          : (value) => setState(() => _type = value ?? _type),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _role,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Role'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _department,
-                      textCapitalization: TextCapitalization.words,
-                      decoration:
-                          const InputDecoration(labelText: 'Department'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _company,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Company'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('person-usual'),
-                      controller: _usual,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration:
-                          const InputDecoration(labelText: 'Usual order'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('person-dietary-notes'),
-                      controller: _dietary,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Dietary / private notes',
-                        helperText: 'Visible to signed-in operators only.',
+                        ]),
+                    const SizedBox(height: 22),
+                    ...inset([
+                      SetupFailurePanel(
+                        controller: controller,
+                        onRetry: _save,
                       ),
-                      maxLines: 2,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('person-notes'),
-                      controller: _notes,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration:
-                          const InputDecoration(labelText: 'General notes'),
-                      maxLines: 3,
-                    ),
-                    if (editing) ...[
-                      const SizedBox(height: 14),
-                      SwitchListTile(
-                        key: const Key('person-active'),
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(_active ? 'Active' : 'Archived'),
-                        subtitle: const Text(
-                          'Archived people stay in history and are hidden from add lists.',
-                        ),
-                        value: _active,
+                      if (controller.failure != null)
+                        const SizedBox(height: 16),
+                      _PhotoField(
+                        controller: controller,
+                        person: widget.person,
+                        preview: _photoPreview,
+                        hasPhoto: _photoReference.isNotEmpty,
+                        onCamera: controller.busy
+                            ? null
+                            : () => _choosePhoto(ImageSource.camera),
+                        onLibrary: controller.busy
+                            ? null
+                            : () => _choosePhoto(ImageSource.gallery),
+                      ),
+                      const SizedBox(height: 20),
+                      TextFormField(
+                        key: const Key('person-name'),
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Name'),
+                        validator: (value) =>
+                            normalizeSetupName(value ?? '').isEmpty
+                                ? 'Name is required.'
+                                : null,
+                      ),
+                      const SizedBox(height: 18),
+                      DropdownButtonFormField<SetupPersonType>(
+                        initialValue: _type,
+                        decoration: const InputDecoration(labelText: 'Type'),
+                        items: [
+                          for (final type in SetupPersonType.values)
+                            DropdownMenuItem(
+                              value: type,
+                              child: Text(type.label),
+                            ),
+                        ],
                         onChanged: controller.busy
                             ? null
-                            : (value) => setState(() => _active = value),
+                            : (value) => setState(() => _type = value ?? _type),
                       ),
-                    ],
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _role,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Role'),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _department,
+                        textCapitalization: TextCapitalization.words,
+                        decoration:
+                            const InputDecoration(labelText: 'Department'),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _company,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Company'),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        key: const Key('person-usual'),
+                        controller: _usual,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration:
+                            const InputDecoration(labelText: 'Usual order'),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        key: const Key('person-dietary-notes'),
+                        controller: _dietary,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Dietary / private notes',
+                          helperText: 'Visible to signed-in operators only.',
+                        ),
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        key: const Key('person-notes'),
+                        controller: _notes,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration:
+                            const InputDecoration(labelText: 'General notes'),
+                        maxLines: 3,
+                      ),
+                      if (editing) ...[
+                        const SizedBox(height: 14),
+                        SwitchListTile(
+                          key: const Key('person-active'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(_active ? 'Active' : 'Archived'),
+                          subtitle: const Text(
+                            'Archived people stay in history and are hidden from add lists.',
+                          ),
+                          value: _active,
+                          onChanged: controller.busy
+                              ? null
+                              : (value) => setState(() => _active = value),
+                        ),
+                      ],
+                    ]),
                   ],
                 ),
               ),
@@ -216,7 +219,7 @@ class _PersonEditorScreenState extends State<PersonEditorScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
+        minimum: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         child: FilledButton(
           key: const Key('save-person'),
           style: CaptureButtons.accent,
@@ -301,10 +304,8 @@ class _PhotoField extends StatelessWidget {
     final current = person;
     Widget avatar;
     if (preview != null) {
-      avatar = CircleAvatar(
-        radius: 34,
-        backgroundImage: MemoryImage(preview!),
-      );
+      avatar = Image.memory(preview!,
+          width: 68, height: 68, fit: BoxFit.cover, gaplessPlayback: true);
     } else if (current != null && current.photoUrl.isNotEmpty) {
       avatar = SetupPersonAvatar(
         controller: controller,
@@ -312,9 +313,10 @@ class _PhotoField extends StatelessWidget {
         radius: 34,
       );
     } else {
-      avatar = CircleAvatar(
-        radius: 34,
-        backgroundColor: CaptureColors.surfaceMuted,
+      avatar = Container(
+        width: 68,
+        height: 68,
+        color: CaptureColors.surfaceMuted,
         child: Icon(
           hasPhoto ? Icons.check : Icons.person_outline,
           size: 30,

@@ -370,12 +370,15 @@ class _SelectionPainter extends CustomPainter {
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..color = CaptureColors.rule;
+    final faint = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = CaptureColors.ruleSoft;
     final label = toScreen(Offset.zero) &
         Size(studioLabelWidth * scale, studioLabelHeight * scale);
     canvas.drawRect(label, line);
     for (final element in elements) {
       if (element is StudioText && element.text.trim().isEmpty) {
-        _outline(canvas, element.box, line);
+        _outline(canvas, element.box, faint);
       }
     }
     final guide = Paint()

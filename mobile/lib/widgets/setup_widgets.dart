@@ -89,28 +89,40 @@ class SetupPersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reference = person.photoUrl.trim();
-    if (reference.isEmpty) return _fallback();
+    if (reference.isEmpty) return _square(_initialsText());
     return FutureBuilder<String?>(
       future: controller.photoDisplayUrl(reference),
       builder: (context, snapshot) {
         final url = snapshot.data;
-        if (url == null || url.isEmpty) return _fallback();
-        return CircleAvatar(
-          radius: radius,
-          backgroundColor: CaptureColors.surfaceMuted,
-          foregroundImage: NetworkImage(url),
-          onForegroundImageError: (_, __) {},
-          child: Text(_initials(person.name)),
-        );
+        if (url == null || url.isEmpty) return _square(_initialsText());
+        return _square(Image.network(
+          url,
+          width: radius * 2,
+          height: radius * 2,
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+          frameBuilder: (_, child, frame, __) =>
+              frame == null ? _initialsText() : child,
+          errorBuilder: (_, __, ___) => _initialsText(),
+        ));
       },
     );
   }
 
-  Widget _fallback() => CircleAvatar(
-        radius: radius,
-        backgroundColor: CaptureColors.surfaceMuted,
-        foregroundColor: CaptureColors.ink,
-        child: Text(_initials(person.name)),
+  Widget _initialsText() => Text(
+        _initials(person.name),
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(
+            fontFamily: kInterfaceFont, fontWeight: FontWeight.w600),
+      );
+
+  /// Square, like the photos on the site.
+  Widget _square(Widget child) => Container(
+        width: radius * 2,
+        height: radius * 2,
+        alignment: Alignment.center,
+        color: CaptureColors.surfaceMuted,
+        child: child,
       );
 }
 

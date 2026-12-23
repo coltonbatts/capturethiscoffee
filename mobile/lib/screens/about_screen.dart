@@ -10,6 +10,7 @@ import '../app_scope.dart';
 import '../printer_controller.dart';
 import '../theme.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/yellow_band.dart';
 
 const templateEntryKey = Key('home-template-entry');
 const testLabelActionKey = Key('home-test-label-action');
@@ -35,11 +36,12 @@ class AboutScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             const SizedBox(height: 8),
-            const Center(child: BrandMark(size: 72)),
+            const Center(child: BareSmiley(size: 72)),
             const SizedBox(height: 16),
             Text(
               'Capture This',
               textAlign: TextAlign.center,
+              textScaler: Headline.scalerOf(context),
               style: theme.textTheme.headlineSmall,
             ),
             const SizedBox(height: 4),
@@ -118,7 +120,7 @@ class _TemplateEntry extends StatelessWidget {
       key: templateEntryKey,
       decoration: BoxDecoration(
         color: CaptureColors.surface,
-        border: Border.all(color: CaptureColors.ruleSoft),
+        border: Border.all(color: CaptureColors.rule),
         borderRadius: CaptureRadii.cardBorder,
       ),
       padding: const EdgeInsets.all(18),

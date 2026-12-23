@@ -10,6 +10,7 @@ import '../app_scope.dart';
 import '../external_links.dart';
 import '../theme.dart';
 import 'about_screen.dart';
+import '../widgets/yellow_band.dart';
 
 final _supportUri = Uri.parse('https://coffee.capturethis.com/support');
 
@@ -25,10 +26,8 @@ Future<void> showQuickStart(BuildContext context) async {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            Text(
-              'How to use Capture This',
-              style: Theme.of(sheetContext).textTheme.headlineSmall,
-            ),
+            const Headline('How to use Capture This',
+                style: CaptureType.sectionTitle),
             const SizedBox(height: 8),
             const Text(
               'The production board is the source of truth. Capture This prints its captured drink orders and syncs every successful label.',
@@ -153,7 +152,8 @@ class _HelpStep extends StatelessWidget {
           DecoratedBox(
             decoration: const BoxDecoration(
               color: CaptureColors.yellow,
-              shape: BoxShape.circle,
+              border:
+                  Border.fromBorderSide(BorderSide(color: CaptureColors.rule)),
             ),
             child: SizedBox(
               width: 36,

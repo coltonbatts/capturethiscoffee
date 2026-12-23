@@ -42,7 +42,7 @@ class RecoveryScreen extends StatelessWidget {
             if (controller.busy) const LinearProgressIndicator(),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
                   if (controller.boardIsStale) ...[
                     StaleBoardNotice(controller: controller),

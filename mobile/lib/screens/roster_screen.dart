@@ -76,7 +76,7 @@ class _RosterScreenState extends State<RosterScreen> {
           children: [
             if (controller.busy) const LinearProgressIndicator(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
               child: Column(
                 children: [
                   if (controller.operatorError != null) ...[

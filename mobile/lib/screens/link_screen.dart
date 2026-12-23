@@ -24,6 +24,7 @@ import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/motion.dart';
 import '../widgets/status_banners.dart';
+import '../widgets/yellow_band.dart';
 
 /// Why a pasted link cannot be used, in words about the link.
 ///
@@ -131,104 +132,99 @@ class _LinkScreenState extends State<LinkScreen> {
         ],
       ),
       body: SafeArea(
-        // Centred in the viewport like the web splash, but still scrollable, so
-        // the keyboard can push past it instead of squashing the hero.
+        // Scrollable, so the keyboard can push past the hero instead of
+        // squashing it.
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: ArrivingBrandMark(size: 132)),
-                    const SizedBox(height: 28),
-
-                    // The site's headline, at the site's scale: weight 750,
-                    // line-height 0.84, tracking -0.075em, on two lines that
-                    // nearly touch. That near-collision is the whole effect —
-                    // do not let these become one line or gain leading.
-                    CascadeIn(
-                      delay: const Duration(milliseconds: 190),
-                      child: Text(
-                        'Capture This\nCoffee',
-                        style: CaptureType.hero,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    CascadeIn(
-                      delay: const Duration(milliseconds: 270),
-                      child: Text(
-                        'Good coffee. Even on a 5 AM call.',
-                        style: CaptureType.heroBody,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-
-                    CascadeIn(
-                      delay: const Duration(milliseconds: 350),
-                      child: TextField(
-                        controller: _linkController,
-                        keyboardType: TextInputType.url,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        textInputAction: TextInputAction.go,
-                        onSubmitted: (_) => _submit(),
-                        onChanged: (_) {
-                          // Clear the complaint as soon as they act on it, but
-                          // rebuild either way so Paste/clear can swap.
-                          setState(() => _fieldError = null);
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'Production share link',
-                          hintText: 'https://…/run/…?token=…',
-                          prefixIcon: const Icon(Icons.link),
-                          errorText: _fieldError,
-                          errorMaxLines: 3,
-                          suffixIcon: hasText
-                              ? IconButton(
-                                  onPressed: () {
-                                    _linkController.clear();
-                                    setState(() => _fieldError = null);
-                                  },
-                                  icon: const Icon(Icons.close, size: 18),
-                                  tooltip: 'Clear',
-                                )
-                              : TextButton(
-                                  onPressed: _paste,
-                                  child: const Text('Paste'),
-                                ),
-                          suffixIconConstraints:
-                              const BoxConstraints(minWidth: 48, minHeight: 44),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const YellowBand(
+                    padding: EdgeInsets.fromLTRB(20, 24, 20, 26),
+                    children: [
+                      Center(child: ArrivingBrandMark(size: 132)),
+                      SizedBox(height: 24),
+                      CascadeIn(
+                        delay: Duration(milliseconds: 190),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text('Capture This\nCoffee',
+                              style: CaptureType.hero),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    CascadeIn(
-                      delay: const Duration(milliseconds: 430),
-                      child: Pressable(
-                        child: FilledButton.icon(
-                          // The one square control in the product, matching the
-                          // web's `.primaryAction`.
-                          style: CaptureButtons.heroAction,
-                          onPressed: controller.busy ? null : _submit,
-                          icon: const Icon(Icons.arrow_forward),
-                          label: const Text('Link production'),
-                        ),
+                      SizedBox(height: 12),
+                      CascadeIn(
+                        delay: Duration(milliseconds: 270),
+                        child: Text('Good coffee. Even on a 5 AM call.'),
                       ),
-                    ),
-
-                    // Operational failures only — no signal, a production that
-                    // is gone. Anything about the text itself is under the
-                    // field, where the text is.
-                    if (controller.operatorError != null) ...[
-                      const SizedBox(height: 16),
-                      OperatorErrorBanner(controller: controller),
                     ],
-                  ],
-                ),
+                  ),
+                  PageBody(
+                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+                      children: [
+                        CascadeIn(
+                          delay: const Duration(milliseconds: 350),
+                          child: TextField(
+                            controller: _linkController,
+                            keyboardType: TextInputType.url,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            textInputAction: TextInputAction.go,
+                            onSubmitted: (_) => _submit(),
+                            onChanged: (_) {
+                              // Clear the complaint as soon as they act on it, but
+                              // rebuild either way so Paste/clear can swap.
+                              setState(() => _fieldError = null);
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'Production share link',
+                              hintText: 'https://…/run/…?token=…',
+                              prefixIcon: const Icon(Icons.link),
+                              errorText: _fieldError,
+                              errorMaxLines: 3,
+                              suffixIcon: hasText
+                                  ? IconButton(
+                                      onPressed: () {
+                                        _linkController.clear();
+                                        setState(() => _fieldError = null);
+                                      },
+                                      icon: const Icon(Icons.close, size: 18),
+                                      tooltip: 'Clear',
+                                    )
+                                  : TextButton(
+                                      onPressed: _paste,
+                                      child: const Text('Paste'),
+                                    ),
+                              suffixIconConstraints: const BoxConstraints(
+                                  minWidth: 48, minHeight: 44),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        CascadeIn(
+                          delay: const Duration(milliseconds: 430),
+                          child: Pressable(
+                            child: FilledButton.icon(
+                              style: CaptureButtons.accent,
+                              onPressed: controller.busy ? null : _submit,
+                              icon: const Icon(Icons.arrow_forward),
+                              label: const Text('Link production'),
+                            ),
+                          ),
+                        ),
+
+                        // Operational failures only — no signal, a production that
+                        // is gone. Anything about the text itself is under the
+                        // field, where the text is.
+                        if (controller.operatorError != null) ...[
+                          const SizedBox(height: 16),
+                          OperatorErrorBanner(controller: controller),
+                        ],
+                      ]),
+                ],
               ),
             ),
           ),

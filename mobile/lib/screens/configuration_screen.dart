@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
-import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/motion.dart';
+import '../widgets/yellow_band.dart';
 
 class ConfigurationScreen extends StatelessWidget {
   const ConfigurationScreen({super.key});
@@ -25,13 +25,12 @@ class ConfigurationScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Center(child: BrandMark(size: 104)),
+                  const Center(child: BareSmiley(size: 104)),
                   const SizedBox(height: 28),
-                  Text('Release setup needed', style: CaptureType.pageTitle),
+                  const Headline('Release setup needed'),
                   const SizedBox(height: 12),
                   Text(
                     runtime.configuration.setupMessage,
-                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 24),
                   Pressable(

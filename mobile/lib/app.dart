@@ -171,6 +171,7 @@ class _PrinterAppState extends State<PrinterApp> {
         title: 'Capture This',
         debugShowCheckedModeBanner: false,
         theme: buildCaptureTheme(),
+        builder: captureFieldLabels,
         home: RootScreen(studio: _studio, library: _library),
         routes: {
           CoffeeRoot.route: (_) => const CoffeeRoot(),

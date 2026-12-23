@@ -41,10 +41,11 @@ class DayNavigation extends StatelessWidget {
     }
     return Material(
       color: CaptureColors.paper,
+      shape: const Border(top: BorderSide(color: CaptureColors.rule)),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          padding: const EdgeInsets.only(top: 1),
           child: Row(
             children: [
               for (final destination in const [
@@ -58,10 +59,14 @@ class DayNavigation extends StatelessWidget {
                     child: TextButton(
                       key: Key('day-nav-${destination.$4}'),
                       style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 52),
-                        backgroundColor: route == destination.$1
-                            ? CaptureColors.surfaceMuted
-                            : null,
+                        minimumSize: const Size(44, 60),
+                        shape: const RoundedRectangleBorder(),
+                        textStyle: Theme.of(context).textTheme.labelMedium,
+                        backgroundColor:
+                            route == destination.$1 ? CaptureColors.ink : null,
+                        foregroundColor: route == destination.$1
+                            ? Colors.white
+                            : CaptureColors.ink,
                       ),
                       onPressed: () {
                         if (route != destination.$1) {

@@ -35,6 +35,7 @@ import 'recovery_screen.dart';
 import 'roster_screen.dart';
 import 'setup_roster_screen.dart';
 import 'summary_screen.dart';
+import '../widgets/yellow_band.dart';
 
 export 'about_screen.dart' show templateEntryKey, testLabelActionKey;
 
@@ -87,7 +88,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const BrandAppBarTitle(detail: 'On-set controller'),
+        title: const BrandAppBarTitle(detail: 'Shoot day coffee'),
         actions: [
           if (runtime.workspace.mode == WorkspaceMode.authenticated)
             IconButton(
@@ -118,107 +119,87 @@ class HomeScreen extends StatelessWidget {
                   if (!controller.busy) await controller.refreshBoard();
                 },
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  padding: const EdgeInsets.only(bottom: 32),
                   children: [
                     _Hero(controller: controller, finished: finished),
-                    const SizedBox(height: 18),
-                    if (controller.operatorError != null) ...[
-                      OperatorErrorBanner(controller: controller),
-                      const SizedBox(height: 12),
-                    ],
-                    if (controller.boardUnavailableReason != null) ...[
-                      BoardUnavailableNotice(controller: controller),
-                      const SizedBox(height: 12),
-                    ] else if (controller.boardIsStale) ...[
-                      StaleBoardNotice(controller: controller),
-                      const SizedBox(height: 12),
-                    ],
-                    CascadeIn(
-                      delay: CascadeIn.step(step++),
-                      child:
-                          runtime.workspace.mode == WorkspaceMode.authenticated
-                              ? _MenuCard(
-                                  key: collectEntryKey,
-                                  icon: Icons.local_cafe_outlined,
-                                  title: 'Orders',
-                                  detail: _collectDetail(
-                                    progress,
-                                    boardController.pendingMutationCount,
-                                    boardController.conflictCount,
-                                  ),
-                                  trailing: boardController.conflictCount > 0
-                                      ? const Icon(
-                                          Icons.warning_amber_rounded,
-                                          color: CaptureColors.danger,
-                                        )
-                                      : null,
-                                  onTap: () => Navigator.of(context)
-                                      .pushNamed(CollectScreen.route),
-                                )
-                              : const SizedBox.shrink(),
-                    ),
+                    if (controller.operatorError != null)
+                      _notice(OperatorErrorBanner(controller: controller)),
+                    if (controller.boardUnavailableReason != null)
+                      _notice(BoardUnavailableNotice(controller: controller))
+                    else if (controller.boardIsStale)
+                      _notice(StaleBoardNotice(controller: controller)),
                     if (runtime.workspace.mode == WorkspaceMode.authenticated)
-                      const SizedBox(height: 10),
+                      CascadeIn(
+                        delay: CascadeIn.step(step++),
+                        child: _MenuRow(
+                          key: collectEntryKey,
+                          title: 'Orders',
+                          detail: _collectDetail(
+                            progress,
+                            boardController.pendingMutationCount,
+                            boardController.conflictCount,
+                          ),
+                          trailing: boardController.conflictCount > 0
+                              ? const Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: CaptureColors.danger,
+                                )
+                              : null,
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(CollectScreen.route),
+                        ),
+                      ),
                     CascadeIn(
                       delay: CascadeIn.step(step++),
                       child: _PrintEntry(controller: controller),
                     ),
-                    const SizedBox(height: 10),
                     CascadeIn(
                       delay: CascadeIn.step(step++),
                       child: _PrinterEntry(controller: controller),
                     ),
-                    const SizedBox(height: 10),
-                    const Divider(height: 32),
                     CascadeIn(
                       delay: CascadeIn.step(step++),
-                      child: _MenuCard(
+                      child: _MenuRow(
                         key: rosterEntryKey,
-                        icon: Icons.people_outline,
                         title: 'Roster',
                         detail: _rosterDetail(controller),
                         onTap: () =>
                             Navigator.of(context).pushNamed(RosterScreen.route),
                       ),
                     ),
-                    if (runtime.workspace.mode ==
-                        WorkspaceMode.authenticated) ...[
-                      const SizedBox(height: 10),
+                    if (runtime.workspace.mode == WorkspaceMode.authenticated)
                       CascadeIn(
                         delay: CascadeIn.step(step++),
-                        child: _MenuCard(
+                        child: _MenuRow(
                           key: summaryEntryKey,
-                          icon: Icons.summarize_outlined,
                           title: 'Wrap up',
                           detail: _summaryDetail(progress),
                           onTap: () => Navigator.of(context)
                               .pushNamed(SummaryScreen.route),
                         ),
                       ),
-                    ],
-                    if (recoveries.isNotEmpty) ...[
-                      const SizedBox(height: 10),
+                    if (recoveries.isNotEmpty)
                       CascadeIn(
                         delay: CascadeIn.step(step++),
-                        child: _MenuCard(
+                        child: _MenuRow(
                           key: recoveryEntryKey,
-                          icon: Icons.report_problem_outlined,
                           title: 'Labels that need a check',
                           detail:
                               '${recoveries.length} ${recoveries.length == 1 ? 'label needs' : 'labels need'} a check',
+                          trailing: const Icon(
+                            Icons.report_problem_outlined,
+                            color: CaptureColors.danger,
+                          ),
                           onTap: () => Navigator.of(context)
                               .pushNamed(RecoveryScreen.route),
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 10),
                     if (runtime.workspace.mode == WorkspaceMode.authenticated &&
-                        runtime.workspace.selectedDayId != null) ...[
+                        runtime.workspace.selectedDayId != null)
                       CascadeIn(
                         delay: CascadeIn.step(step++),
-                        child: _MenuCard(
+                        child: _MenuRow(
                           key: setupEntryKey,
-                          icon: Icons.tune,
                           title: 'Set up',
                           detail: 'People, groups, order, and day details',
                           onTap: () => Navigator.of(context).push(
@@ -230,8 +211,6 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
-                    ],
                     const SizedBox(height: 20),
                     CascadeIn(
                       delay: CascadeIn.step(step++),
@@ -246,6 +225,11 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _notice(Widget child) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: child,
+      );
 
   String _rosterDetail(PrinterController controller) {
     final total = controller.totalCount;
@@ -281,10 +265,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// The mark, the day, and how fresh it is.
-///
-/// The smiley is centred and the day is left-aligned on purpose: the mark is
-/// the ceremonial part and the data is the part you scan.
+/// The day, and how fresh it is.
 class _Hero extends StatelessWidget {
   const _Hero({required this.controller, required this.finished});
 
@@ -297,44 +278,39 @@ class _Hero extends StatelessWidget {
     final queue = controller.queue;
     final client = queue?.clientName.trim() ?? '';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return YellowBand(
       children: [
-        Center(
-          child: ArrivingBrandMark(
-            size: finished ? 108 : 84,
-            semanticLabel: finished ? 'Every label printed' : null,
+        if (finished) ...[
+          const Center(
+            child: ArrivingBrandMark(
+                size: 108, semanticLabel: 'Every label printed'),
           ),
-        ),
-        const SizedBox(height: 20),
+          const SizedBox(height: 18),
+        ],
         CascadeIn(
           delay: const Duration(milliseconds: 190),
-          child: Text(
+          child: Headline(
             finished
                 ? 'That’s the day.'
                 : (queue?.productionName ?? 'Production loading'),
-            style: CaptureType.pageTitle,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         CascadeIn(
           delay: const Duration(milliseconds: 270),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (finished) ...[
-                const _AllCapturedPill(),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: Text(
-                  [
-                    if (!finished && client.isNotEmpty) client,
-                    controller.syncStatusLabel,
-                  ].join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
+              if (finished)
+                Text('All labels printed', style: CaptureType.eyebrow),
+              Text(
+                [
+                  if (!finished && client.isNotEmpty) client,
+                  controller.syncStatusLabel,
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
               ),
             ],
           ),
@@ -344,45 +320,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// The only green in the product.
-///
-/// A second celebratory colour would make the first one mean nothing, so if
-/// green appears anywhere else, that is a bug.
-class _AllCapturedPill extends StatelessWidget {
-  const _AllCapturedPill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: CaptureColors.emeraldSurface,
-        borderRadius: BorderRadius.circular(CaptureRadii.pill),
-        border: Border.all(
-            color: CaptureColors.onEmeraldSurface.withValues(
-          alpha: 0.25,
-        )),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check, size: 12, color: CaptureColors.onEmeraldSurface),
-          SizedBox(width: 5),
-          Text(
-            'All labels printed',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: CaptureColors.onEmeraldSurface,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The deck's own answer, rendered as a card.
+/// The deck's own answer, as a row.
 ///
 /// Everything here derives from [PrinterController.deckBlock] so home and the
 /// deck can never disagree about whether printing is possible.
@@ -393,7 +331,6 @@ class _PrintEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final pending = controller.pendingLabels;
     final block = controller.deckBlock;
     final canPrint = block == DeckBlock.none && pending.isNotEmpty;
@@ -418,56 +355,15 @@ class _PrintEntry extends StatelessWidget {
         ? 'Print labels'
         : '$count ${count == 1 ? 'label' : 'labels'} to print';
 
-    return Pressable(
-      child: Material(
-        key: printEntryKey,
-        // Yellow only when a print would actually succeed. A yellow control
-        // that cannot do anything teaches the operator to distrust the colour,
-        // and this is the one screen where yellow has to mean something.
-        color: canPrint ? CaptureColors.yellow : CaptureColors.surface,
-        borderRadius: CaptureRadii.cardBorder,
-        child: InkWell(
-          onTap: () =>
-              Navigator.of(context).pushNamed(printEntryDestination(block)),
-          borderRadius: CaptureRadii.cardBorder,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: canPrint ? CaptureColors.ink : CaptureColors.ruleSoft,
-                width: 1,
-              ),
-              borderRadius: CaptureRadii.cardBorder,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-            child: Row(
-              children: [
-                Icon(canPrint ? Icons.print : Icons.print_disabled, size: 26),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(headline, style: theme.textTheme.titleLarge),
-                      const SizedBox(height: 3),
-                      Text(
-                        detail,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: canPrint
-                              ? CaptureColors.ink
-                              : CaptureColors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return _MenuRow(
+      materialKey: printEntryKey,
+      title: headline,
+      detail: detail,
+      // Black and yellow only when a print would actually succeed. A main
+      // action that can't do anything teaches the operator to distrust it.
+      primary: canPrint,
+      onTap: () =>
+          Navigator.of(context).pushNamed(printEntryDestination(block)),
     );
   }
 }
@@ -496,9 +392,8 @@ class _PrinterEntry extends StatelessWidget {
       detail = 'Not connected';
     }
 
-    return _MenuCard(
+    return _MenuRow(
       key: printerEntryKey,
-      icon: connected ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
       title: 'Printer',
       detail: detail,
       trailing: connecting
@@ -509,7 +404,10 @@ class _PrinterEntry extends StatelessWidget {
             )
           : Text(
               connected ? 'Disconnect' : 'Connect',
-              style: Theme.of(context).textTheme.labelLarge,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(decoration: TextDecoration.underline),
             ),
       onTap: controller.busy
           ? null
@@ -563,61 +461,70 @@ class _FooterActions extends StatelessWidget {
   }
 }
 
-class _MenuCard extends StatelessWidget {
-  const _MenuCard({
+/// One destination: a full-width row with a thin black rule under it.
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
     super.key,
-    required this.icon,
+    this.materialKey,
     required this.title,
     required this.detail,
     required this.onTap,
     this.trailing,
+    this.primary = false,
   });
 
-  final IconData icon;
+  final Key? materialKey;
   final String title;
   final String detail;
   final VoidCallback? onTap;
   final Widget? trailing;
 
+  /// The one thing to do next: black, with yellow lettering.
+  final bool primary;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ink = primary ? CaptureColors.yellow : CaptureColors.ink;
 
     return Pressable(
       child: Material(
-        color: CaptureColors.surface,
-        borderRadius: CaptureRadii.cardBorder,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: CaptureRadii.cardBorder,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: CaptureColors.ruleSoft, width: 1),
-              borderRadius: CaptureRadii.cardBorder,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-            child: Row(
-              children: [
-                Icon(icon, size: 22),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(
-                        detail,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+        key: materialKey,
+        color: primary ? CaptureColors.ink : CaptureColors.surface,
+        shape: const Border(bottom: BorderSide(color: CaptureColors.rule)),
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          textScaler: Headline.scalerOf(context),
+                          style: CaptureType.rowTitle.copyWith(color: ink),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          detail,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: ink),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                trailing ?? const Icon(Icons.chevron_right),
-              ],
+                  const SizedBox(width: 12),
+                  trailing ?? Icon(Icons.arrow_forward, color: ink),
+                ],
+              ),
             ),
           ),
         ),

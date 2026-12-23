@@ -95,19 +95,6 @@ class RosterControls extends StatelessWidget {
                     label: Text('${option.label} (${counts[option] ?? 0})'),
                     selected: filter == option,
                     showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                    selectedColor: CaptureColors.ink,
-                    backgroundColor: Colors.transparent,
-                    side: BorderSide(
-                      color: filter == option
-                          ? CaptureColors.ink
-                          : CaptureColors.rule,
-                    ),
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: filter == option ? Colors.white : CaptureColors.ink,
-                    ),
                     onSelected: busy ? null : (_) => onFilterChanged(option),
                   ),
                 ),

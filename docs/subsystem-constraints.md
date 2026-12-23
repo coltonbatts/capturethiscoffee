@@ -9,15 +9,20 @@ These are design and security constraints, not claims about a deployed build.
 For UI tasks, use the existing [theme](../mobile/lib/theme.dart) and
 [mobile architecture guide](../mobile/README.md#screen-structure).
 
-- Keep shared design tokens consistent with the web's `--capture-*` properties
-  in [globals.css](../src/app/globals.css). Controls, panels, and sheets have
-  distinct radii; the home primary action is deliberately square.
-- Use full-strength yellow for the available primary action, once per screen;
-  unavailable actions do not get yellow. Selection and input focus are exceptions.
-- Geist/GeistMono are interface fonts; bundled Arial is label type. Explicit
+- The app looks like an extension of capturethis.com: flat yellow `#FFC700`,
+  white and black, square corners, thin black rules, wide headlines in capitals,
+  typewriter text. The web app in `src/` keeps its own older look.
+- Yellow is a background: the top bar, page headers, the field a label sits on.
+  The available primary action is black with yellow lettering, once per screen;
+  unavailable actions go grey.
+- Interface fonts are CaptureHeadline, CaptureMenu, Geist/GeistMono and the
+  phone's own Courier; bundled Arial and the label maker's fonts are label type.
+  The first two draw lowercase as capitals and are rebuilt by
+  [make_caps_fonts.py](../mobile/tool/make_caps_fonts.py), so write normal words.
+  People's names stay in Geist, in the case they were given. Explicit
   label font selection must prevent the interface theme from changing paper.
   Use matching `fontWeight` and variable `fontVariations`; Flutter tracking is
-  logical pixels, so recompute size × web em when changing type sizes.
+  logical pixels, so recompute size × site em when changing type sizes.
   [Interface font tests](../mobile/test/interface_font_test.dart) and
   [label goldens](../mobile/test/label_golden_test.dart) guard this separation.
 - The deck and home's print entry share actionable count, next-person, and

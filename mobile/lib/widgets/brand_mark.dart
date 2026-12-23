@@ -97,7 +97,7 @@ class _BrandPulseState extends State<BrandPulse>
 
   @override
   Widget build(BuildContext context) {
-    final mark = BrandMark(
+    final mark = BareSmiley(
       size: widget.size,
       semanticLabel: widget.semanticLabel,
     );
@@ -207,7 +207,7 @@ class _ArrivingBrandMarkState extends State<ArrivingBrandMark>
       animation: _controller,
       // Built once and passed through, so the image is not rebuilt on each of
       // the ~43 frames this entrance takes.
-      child: BrandMark(size: widget.size, semanticLabel: widget.semanticLabel),
+      child: BareSmiley(size: widget.size, semanticLabel: widget.semanticLabel),
       builder: (context, child) => Opacity(
         opacity: _opacity.value.clamp(0.0, 1.0),
         child: Transform.translate(
@@ -222,14 +222,37 @@ class _ArrivingBrandMarkState extends State<ArrivingBrandMark>
   }
 }
 
-/// App-bar title: the mark, the product name, and a quiet uppercase detail.
+/// Just the face in black, the way capturethis.com's own header shows it. Every
+/// screen uses this one: the artwork's lemon circle clashes with the site's gold.
 ///
-/// The detail line used to be yellow-on-black. On a cream bar it is muted ink —
-/// yellow is reserved for the one action per screen.
+/// The artwork is untouched: a filter fades out its yellow circle as it draws.
+class BareSmiley extends StatelessWidget {
+  const BareSmiley({super.key, this.size = 44, this.semanticLabel});
+
+  final double size;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => ColorFiltered(
+        // Black stays, and the lighter a pixel is the more of it goes.
+        colorFilter: const ColorFilter.matrix([
+          0, 0, 0, 0, 0, //
+          0, 0, 0, 0, 0, //
+          0, 0, 0, 0, 0, //
+          -0.374, -0.734, -0.142, 1, 0, //
+        ]),
+        child: BrandMark(size: size, semanticLabel: semanticLabel),
+      );
+}
+
+/// App-bar title: the bare smiley, then where you are.
 class BrandAppBarTitle extends StatelessWidget {
-  const BrandAppBarTitle({super.key, required this.detail});
+  const BrandAppBarTitle({super.key, required this.detail, this.atEnd = false});
 
   final String detail;
+
+  /// Puts the words at the far side, for a bar with nothing else in it.
+  final bool atEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -238,13 +261,14 @@ class BrandAppBarTitle extends StatelessWidget {
       label: 'Capture This, $detail',
       child: ExcludeSemantics(
         child: Row(children: [
-          const BrandMark(size: 30),
-          const SizedBox(width: 10),
+          const BareSmiley(),
+          const SizedBox(width: 6),
           Expanded(
               child: Text(detail,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium)),
+                  textAlign: atEnd ? TextAlign.end : TextAlign.start,
+                  style: CaptureType.menu)),
         ]),
       ),
     );

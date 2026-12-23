@@ -9,6 +9,7 @@ import '../print_recovery.dart';
 import '../production_board.dart';
 import '../theme.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/yellow_band.dart';
 
 const collectSearchKey = Key('collect-search');
 const collectSyncKey = Key('collect-sync');
@@ -74,13 +75,13 @@ class _CollectScreenState extends State<CollectScreen> {
                 child: ListView.builder(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+                  padding: const EdgeInsets.only(bottom: 24),
                   itemCount: entries.length + 1,
                   itemBuilder: (context, index) {
                     if (index > 0) {
                       final entry = entries[index - 1];
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                         child: _CollectCard(
                           entry: entry,
                           expanded: _expandedRosterId == entry.rosterId,
@@ -105,91 +106,98 @@ class _CollectScreenState extends State<CollectScreen> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Coffee orders', style: CaptureType.pageTitle),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${progress.decided} of ${progress.total} decided · ${progress.captured} captured · ${progress.noDrink} no drink',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 16),
-                        if (boardController.hasPendingMutations)
-                          _Progress(
-                              progress: progress,
-                              pending: boardController.pendingMutationCount,
-                              conflicts: boardController.conflictCount),
-                        if (boardController.syncBlockedReason != null) ...[
-                          const SizedBox(height: 12),
-                          _Notice(
-                            icon: Icons.lock_clock_outlined,
-                            message: boardController.syncBlockedReason!,
+                        YellowBand(title: 'Coffee orders', children: [
+                          Text(
+                            '${progress.decided} of ${progress.total} decided · ${progress.captured} captured · ${progress.noDrink} no drink',
                           ),
-                        ],
-                        if (boardController.error != null &&
-                            boardController.error !=
-                                boardController.syncBlockedReason) ...[
-                          const SizedBox(height: 12),
-                          _Notice(
-                            icon: Icons.cloud_off_outlined,
-                            message: boardController.servingCachedBoard &&
-                                    editable &&
-                                    isWorkspaceConnectivityMessage(
-                                        boardController.error!)
-                                ? 'Working offline. Saved orders remain on this phone. Changes from other phones may be missing; reconnect and sync.'
-                                : boardController.error!,
-                          ),
-                        ],
-                        if (!editable) ...[
-                          const SizedBox(height: 12),
-                          const _Notice(
-                            icon: Icons.pause_circle_outline,
-                            message:
-                                'Order collection is paused until this day is Active and available.',
-                          ),
-                        ],
-                        const SizedBox(height: 18),
-                        TextField(
-                          key: collectSearchKey,
-                          onChanged: (value) => setState(() => _query = value),
-                          decoration: const InputDecoration(
-                            labelText: 'Search people',
-                            prefixIcon: Icon(Icons.search),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SegmentedButton<bool>(
-                          direction:
-                              MediaQuery.textScalerOf(context).scale(14) > 20
-                                  ? Axis.vertical
-                                  : Axis.horizontal,
-                          showSelectedIcon: false,
-                          segments: [
-                            ButtonSegment(
-                              value: false,
-                              label: Text('Everyone (${progress.total})'),
-                            ),
-                            ButtonSegment(
-                              value: true,
-                              label:
-                                  Text('Needs order (${progress.needsOrder})'),
-                            ),
-                          ],
-                          selected: {_needsOnly},
-                          onSelectionChanged: (value) =>
-                              setState(() => _needsOnly = value.single),
-                        ),
-                        const SizedBox(height: 18),
-                        if (entries.isEmpty)
-                          Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 32),
-                              child: Text(
-                                  boardController.busy
-                                      ? 'Loading people…'
-                                      : needle.isNotEmpty
-                                          ? 'No matches. Try another name or clear your search.'
-                                          : _needsOnly
-                                              ? 'Everyone has an order or is marked no drink.'
-                                              : 'No one is on set yet. Add people in Set up.',
-                                  textAlign: TextAlign.center)),
+                        ]),
+                        PageBody(
+                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                            children: [
+                              if (boardController.hasPendingMutations)
+                                _Progress(
+                                    progress: progress,
+                                    pending:
+                                        boardController.pendingMutationCount,
+                                    conflicts: boardController.conflictCount),
+                              if (boardController.syncBlockedReason !=
+                                  null) ...[
+                                const SizedBox(height: 18),
+                                _Notice(
+                                  icon: Icons.lock_clock_outlined,
+                                  message: boardController.syncBlockedReason!,
+                                ),
+                              ],
+                              if (boardController.error != null &&
+                                  boardController.error !=
+                                      boardController.syncBlockedReason) ...[
+                                const SizedBox(height: 18),
+                                _Notice(
+                                  icon: Icons.cloud_off_outlined,
+                                  message: boardController.servingCachedBoard &&
+                                          editable &&
+                                          isWorkspaceConnectivityMessage(
+                                              boardController.error!)
+                                      ? 'Working offline. Saved orders remain on this phone. Changes from other phones may be missing; reconnect and sync.'
+                                      : boardController.error!,
+                                ),
+                              ],
+                              if (!editable) ...[
+                                const SizedBox(height: 18),
+                                const _Notice(
+                                  icon: Icons.pause_circle_outline,
+                                  message:
+                                      'Order collection is paused until this day is Active and available.',
+                                ),
+                              ],
+                              const SizedBox(height: 18),
+                              TextField(
+                                key: collectSearchKey,
+                                onChanged: (value) =>
+                                    setState(() => _query = value),
+                                decoration: const InputDecoration(
+                                  labelText: 'Search people',
+                                  prefixIcon: Icon(Icons.search),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              SegmentedButton<bool>(
+                                direction:
+                                    MediaQuery.textScalerOf(context).scale(14) >
+                                            20
+                                        ? Axis.vertical
+                                        : Axis.horizontal,
+                                showSelectedIcon: false,
+                                segments: [
+                                  ButtonSegment(
+                                    value: false,
+                                    label: Text('Everyone (${progress.total})'),
+                                  ),
+                                  ButtonSegment(
+                                    value: true,
+                                    label: Text(
+                                        'Needs order (${progress.needsOrder})'),
+                                  ),
+                                ],
+                                selected: {_needsOnly},
+                                onSelectionChanged: (value) =>
+                                    setState(() => _needsOnly = value.single),
+                              ),
+                              const SizedBox(height: 18),
+                              if (entries.isEmpty)
+                                Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 32),
+                                    child: Text(
+                                        boardController.busy
+                                            ? 'Loading people…'
+                                            : needle.isNotEmpty
+                                                ? 'No matches. Try another name or clear your search.'
+                                                : _needsOnly
+                                                    ? 'Everyone has an order or is marked no drink.'
+                                                    : 'No one is on set yet. Add people in Set up.',
+                                        textAlign: TextAlign.center)),
+                            ]),
                       ],
                     );
                   },
@@ -265,7 +273,7 @@ class _CollectScreenState extends State<CollectScreen> {
             Text('ON THIS PHONE', style: CaptureType.eyebrow),
             const SizedBox(height: 4),
             Text(isUsual ? mutation.desiredUsualOrder : formatDrink(order)),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             Text('ON THE SERVER', style: CaptureType.eyebrow),
             const SizedBox(height: 4),
             Text(
@@ -366,7 +374,7 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(CaptureRadii.pill),
+          borderRadius: CaptureRadii.controlBorder,
           border: Border.all(color: CaptureColors.ruleSoft),
         ),
         child: Row(
@@ -463,7 +471,7 @@ class _CollectCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
           borderRadius: CaptureRadii.cardBorder,
           side: BorderSide(
-              color: conflict ? CaptureColors.danger : CaptureColors.ruleSoft,
+              color: conflict ? CaptureColors.danger : CaptureColors.rule,
               width: conflict ? 2 : 1)),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -669,7 +677,7 @@ class _OrderEditorState extends State<_OrderEditor> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             Row(
               children: [
                 Expanded(
@@ -701,7 +709,7 @@ class _OrderEditorState extends State<_OrderEditor> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             _SelectField(
               label: 'Caffeine',
               value: _draft.caffeine.isEmpty ? 'Regular' : _draft.caffeine,
@@ -715,7 +723,7 @@ class _OrderEditorState extends State<_OrderEditor> {
               onChanged: (value) =>
                   _update((order) => order.copyWith(caffeine: value)),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             TextFormField(
               key: const Key('order-notes'),
               initialValue: _draft.specialNotes,
@@ -738,7 +746,7 @@ class _OrderEditorState extends State<_OrderEditor> {
               onChanged: (value) =>
                   setState(() => _updateUsualOrder = value == true),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             Row(
               children: [
                 Expanded(

@@ -8,6 +8,7 @@ import '../day_summary.dart';
 import '../production_board.dart';
 import '../theme.dart';
 import '../workspace_repository.dart';
+import '../widgets/yellow_band.dart';
 
 const summaryShareChannel = MethodChannel(
   'com.capturethis.ctcprinter/summary-share',
@@ -67,63 +68,57 @@ class _SummaryScreenState extends State<SummaryScreen> {
         child: RefreshIndicator(
           onRefresh: runtime.workspace.refreshBoard,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.only(bottom: 32),
             children: [
-              Text(summary.production.name, style: CaptureType.pageTitle),
-              if (summary.production.clientName.trim().isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  summary.production.clientName,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
-              const SizedBox(height: 20),
+              YellowBand(title: summary.production.name, children: [
+                if (summary.production.clientName.trim().isNotEmpty)
+                  Text(summary.production.clientName),
+              ]),
               _ProgressStrip(summary: summary),
-              const SizedBox(height: 28),
-              const _SectionTitle(
-                eyebrow: 'COFFEE SHOP',
-                title: 'Grouped order',
-              ),
-              const SizedBox(height: 10),
-              if (summary.coffeeShop.isEmpty)
-                const _EmptyCard(
-                  text:
-                      'No captured drinks yet. Add coffee orders in Orders first.',
-                )
-              else
-                for (final line in summary.coffeeShop) ...[
-                  _CoffeeShopLine(line: line),
-                  const SizedBox(height: 8),
-                ],
-              const SizedBox(height: 20),
-              const _SectionTitle(
-                eyebrow: 'ON SET',
-                title: 'By person',
-              ),
-              const SizedBox(height: 10),
-              if (summary.people.isEmpty)
-                const _EmptyCard(text: 'Nobody is on set for this day.')
-              else
-                for (final person in summary.people) ...[
-                  _PersonLine(person: person),
-                  const SizedBox(height: 8),
-                ],
-              const SizedBox(height: 20),
-              if (runtime.printer.currentRecoveryRecords.isNotEmpty)
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pushNamed('/recovery'),
-                  icon: const Icon(Icons.report_problem_outlined),
-                  label: const Text('Labels that need a check'),
+              const SizedBox(height: 22),
+              ...inset([
+                const _SectionTitle(
+                  eyebrow: 'COFFEE SHOP',
+                  title: 'Grouped order',
                 ),
-              _CloseoutCard(
-                status: summary.production.status,
-                blockReason: closeoutBlock,
-                error: _closeoutError,
-                closing: _closing,
-                onCloseout: closeoutBlock == null && !_closing
-                    ? () => _confirmAndClose(summary)
-                    : null,
-              ),
+                const SizedBox(height: 10),
+                if (summary.coffeeShop.isEmpty)
+                  const _EmptyCard(
+                    text:
+                        'No captured drinks yet. Add coffee orders in Orders first.',
+                  )
+                else
+                  for (final line in summary.coffeeShop)
+                    _CoffeeShopLine(line: line),
+                const SizedBox(height: 28),
+                const _SectionTitle(
+                  eyebrow: 'ON SET',
+                  title: 'By person',
+                ),
+                const SizedBox(height: 10),
+                if (summary.people.isEmpty)
+                  const _EmptyCard(text: 'Nobody is on set for this day.')
+                else
+                  for (final person in summary.people)
+                    _PersonLine(person: person),
+                const SizedBox(height: 28),
+                if (runtime.printer.currentRecoveryRecords.isNotEmpty)
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/recovery'),
+                    icon: const Icon(Icons.report_problem_outlined),
+                    label: const Text('Labels that need a check'),
+                  ),
+                _CloseoutCard(
+                  status: summary.production.status,
+                  blockReason: closeoutBlock,
+                  error: _closeoutError,
+                  closing: _closing,
+                  onCloseout: closeoutBlock == null && !_closing
+                      ? () => _confirmAndClose(summary)
+                      : null,
+                ),
+              ]),
             ],
           ),
         ),
@@ -276,10 +271,7 @@ class _ProgressStrip extends StatelessWidget {
       ('Waiting', summary.progress.needsOrder),
     ];
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: CaptureColors.ink,
-        borderRadius: BorderRadius.circular(CaptureRadii.card),
-      ),
+      decoration: const BoxDecoration(color: CaptureColors.ink),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         child: MediaQuery.textScalerOf(context).scale(14) > 20
@@ -311,8 +303,8 @@ class _ProgressStrip extends StatelessWidget {
                         children: [
                           Text(
                             '${items[index].$2}',
-                            style: CaptureType.pageTitle.copyWith(
-                              color: CaptureColors.paper,
+                            style: CaptureType.statNumber.copyWith(
+                              color: CaptureColors.yellow,
                             ),
                           ),
                           Text(
@@ -321,8 +313,7 @@ class _ProgressStrip extends StatelessWidget {
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
-                                  color: CaptureColors.paper
-                                      .withValues(alpha: 0.72),
+                                  color: CaptureColors.paper,
                                 ),
                           ),
                         ],
@@ -348,7 +339,7 @@ class _SectionTitle extends StatelessWidget {
         children: [
           Text(eyebrow, style: CaptureType.eyebrow),
           const SizedBox(height: 3),
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          Headline(title, style: CaptureType.sectionTitle),
         ],
       );
 }
@@ -360,9 +351,9 @@ class _CoffeeShopLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: _cardDecoration(),
+        decoration: _rowDecoration(),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -412,14 +403,15 @@ class _PersonLine extends StatelessWidget {
     };
     final color = switch (person.state) {
       PersonSummaryState.waiting => CaptureColors.danger,
-      PersonSummaryState.captured => CaptureColors.ink,
-      PersonSummaryState.printed => CaptureColors.onEmeraldSurface,
+      PersonSummaryState.captured ||
+      PersonSummaryState.printed =>
+        CaptureColors.ink,
       PersonSummaryState.noDrink => CaptureColors.muted,
     };
     return DecoratedBox(
-      decoration: _cardDecoration(),
+      decoration: _rowDecoration(),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -460,9 +452,9 @@ class _EmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: _cardDecoration(),
+        decoration: _rowDecoration(),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           child: Text(text),
         ),
       );
@@ -488,7 +480,6 @@ class _CloseoutCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: CaptureColors.surfaceMuted,
           border: Border.all(color: CaptureColors.rule),
-          borderRadius: BorderRadius.circular(CaptureRadii.card),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -532,8 +523,6 @@ class _CloseoutCard extends StatelessWidget {
       );
 }
 
-BoxDecoration _cardDecoration() => BoxDecoration(
-      color: CaptureColors.paper,
-      border: Border.all(color: CaptureColors.rule),
-      borderRadius: BorderRadius.circular(CaptureRadii.card),
+BoxDecoration _rowDecoration() => const BoxDecoration(
+      border: Border(bottom: BorderSide(color: CaptureColors.ruleSoft)),
     );

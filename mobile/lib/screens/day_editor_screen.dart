@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/setup_widgets.dart';
 import 'setup_roster_screen.dart';
+import '../widgets/yellow_band.dart';
 
 class DayEditorScreen extends StatefulWidget {
   const DayEditorScreen({
@@ -70,112 +71,116 @@ class _DayEditorScreenState extends State<DayEditorScreen> {
               child: Form(
                 key: _formKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 120),
+                  padding: const EdgeInsets.only(bottom: 120),
                   children: [
-                    Text(
-                      editing ? 'Day details' : 'Create a shoot day',
-                      style: CaptureType.pageTitle,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Setup writes are online-only. Capture and printing stay available offline after the day is selected.',
-                    ),
-                    const SizedBox(height: 18),
-                    SetupFailurePanel(
-                      controller: controller,
-                      onRetry: _save,
-                    ),
-                    if (controller.failure != null) const SizedBox(height: 16),
-                    TextFormField(
-                      key: const Key('day-name'),
-                      controller: _name,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Day name'),
-                      validator: (value) =>
-                          normalizeSetupName(value ?? '').isEmpty
-                              ? 'Day name is required.'
-                              : null,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('day-client'),
-                      controller: _brand,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Client / brand (optional)',
-                        helperText: 'An existing matching client is reused.',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      key: const Key('day-status'),
-                      initialValue: _status,
-                      decoration: InputDecoration(
-                        labelText: 'Status',
-                        helperText: switch (widget.day?.status) {
-                          'active' =>
-                            'Complete an Active day from Wrap up.',
-                          'complete' => 'A Complete day cannot be reopened.',
-                          _ => 'A Planning day may move forward to Active.',
-                        },
-                      ),
-                      items: [
-                        for (final status in _allowedStatuses)
-                          DropdownMenuItem(
-                            value: status,
-                            child: Text(switch (status) {
-                              'planning' => 'Planning',
-                              'active' => 'Active',
-                              _ => 'Complete',
-                            }),
+                    YellowBand(
+                        title: editing ? 'Day details' : 'Create a shoot day',
+                        children: const [
+                          Text(
+                            'Setup writes are online-only. Capture and printing stay available offline after the day is selected.',
                           ),
-                      ],
-                      onChanged: controller.busy
-                          ? null
-                          : (value) =>
-                              setState(() => _status = value ?? _status),
-                    ),
-                    const SizedBox(height: 12),
-                    _DateField(
-                      value: _shootDate,
-                      onChoose: controller.busy ? null : _chooseDate,
-                      onClear: _shootDate == null || controller.busy
-                          ? null
-                          : () => setState(() => _shootDate = null),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _location,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Location'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _runner,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Runner'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _notes,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(labelText: 'Day notes'),
-                      maxLines: 4,
-                    ),
-                    if (editing && widget.day!.status == 'planning') ...[
-                      const SizedBox(height: 24),
-                      const Divider(),
-                      const SizedBox(height: 12),
-                      TextButton.icon(
-                        key: const Key('delete-planning-day'),
-                        onPressed: controller.busy ? null : _delete,
-                        style: TextButton.styleFrom(
-                          foregroundColor: CaptureColors.danger,
-                        ),
-                        icon: const Icon(Icons.delete_outline),
-                        label: const Text('Delete planning day'),
+                        ]),
+                    const SizedBox(height: 22),
+                    ...inset([
+                      SetupFailurePanel(
+                        controller: controller,
+                        onRetry: _save,
                       ),
-                    ],
+                      if (controller.failure != null)
+                        const SizedBox(height: 16),
+                      TextFormField(
+                        key: const Key('day-name'),
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        decoration:
+                            const InputDecoration(labelText: 'Day name'),
+                        validator: (value) =>
+                            normalizeSetupName(value ?? '').isEmpty
+                                ? 'Day name is required.'
+                                : null,
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        key: const Key('day-client'),
+                        controller: _brand,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Client / brand (optional)',
+                          helperText: 'An existing matching client is reused.',
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      DropdownButtonFormField<String>(
+                        key: const Key('day-status'),
+                        initialValue: _status,
+                        decoration: InputDecoration(
+                          labelText: 'Status',
+                          helperText: switch (widget.day?.status) {
+                            'active' => 'Complete an Active day from Wrap up.',
+                            'complete' => 'A Complete day cannot be reopened.',
+                            _ => 'A Planning day may move forward to Active.',
+                          },
+                        ),
+                        items: [
+                          for (final status in _allowedStatuses)
+                            DropdownMenuItem(
+                              value: status,
+                              child: Text(switch (status) {
+                                'planning' => 'Planning',
+                                'active' => 'Active',
+                                _ => 'Complete',
+                              }),
+                            ),
+                        ],
+                        onChanged: controller.busy
+                            ? null
+                            : (value) =>
+                                setState(() => _status = value ?? _status),
+                      ),
+                      const SizedBox(height: 18),
+                      _DateField(
+                        value: _shootDate,
+                        onChoose: controller.busy ? null : _chooseDate,
+                        onClear: _shootDate == null || controller.busy
+                            ? null
+                            : () => setState(() => _shootDate = null),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _location,
+                        textCapitalization: TextCapitalization.words,
+                        decoration:
+                            const InputDecoration(labelText: 'Location'),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _runner,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Runner'),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _notes,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration:
+                            const InputDecoration(labelText: 'Day notes'),
+                        maxLines: 4,
+                      ),
+                      if (editing && widget.day!.status == 'planning') ...[
+                        const SizedBox(height: 24),
+                        const Divider(),
+                        const SizedBox(height: 18),
+                        TextButton.icon(
+                          key: const Key('delete-planning-day'),
+                          onPressed: controller.busy ? null : _delete,
+                          style: TextButton.styleFrom(
+                            foregroundColor: CaptureColors.danger,
+                          ),
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Delete planning day'),
+                        ),
+                      ],
+                    ]),
                   ],
                 ),
               ),
@@ -184,7 +189,7 @@ class _DayEditorScreenState extends State<DayEditorScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
+        minimum: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         child: FilledButton(
           key: const Key('save-day'),
           style: CaptureButtons.accent,

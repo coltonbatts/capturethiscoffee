@@ -23,7 +23,7 @@ import 'motion.dart';
 /// list. Only two states exist here: the print queue contains captured orders
 /// only, so there is no "no drink" row to grey out.
 Color _railColor(QueueLabel item) =>
-    item.labelPrinted ? CaptureColors.ink : CaptureColors.amber;
+    item.labelPrinted ? CaptureColors.ink : CaptureColors.attention;
 
 /// A dense row. Tap to expand.
 class RosterTile extends StatelessWidget {
@@ -61,7 +61,7 @@ class RosterTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 3, color: _railColor(item)),
+              Container(width: 5, color: _railColor(item)),
               Expanded(
                 child: AnimatedSize(
                   duration: motionDuration(context, CaptureMotion.fast),
@@ -240,7 +240,7 @@ class _Expanded extends StatelessWidget {
   }
 }
 
-/// The web's `AvatarFallback`: a solid ink disc with white initials.
+/// The web's `AvatarFallback`: a solid black square with white initials.
 ///
 /// Initials only, no photograph. The board carries a photo URL, but it is a
 /// signed URL that expires in an hour, and this app is built to work from a
@@ -258,10 +258,7 @@ class _InitialsAvatar extends StatelessWidget {
       width: 44,
       height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: dimmed ? CaptureColors.faint : CaptureColors.ink,
-        shape: BoxShape.circle,
-      ),
+      color: dimmed ? CaptureColors.faint : CaptureColors.ink,
       child: Text(
         initials,
         style: const TextStyle(
@@ -282,7 +279,7 @@ class _PrintedChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(CaptureRadii.pill),
+        borderRadius: CaptureRadii.controlBorder,
         border: Border.all(color: CaptureColors.rule, width: 1),
       ),
       child: const Row(
@@ -347,7 +344,7 @@ class RecoveryPointerRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 3, color: CaptureColors.zinc400),
+              Container(width: 5, color: CaptureColors.zinc400),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),

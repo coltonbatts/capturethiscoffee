@@ -439,10 +439,10 @@ void main() {
     expect(find.text('Roster Day'), findsOneWidget);
   });
 
-  testWidgets('the home print entry is yellow only when a print would succeed',
+  testWidgets('the home print entry is black only when a print would succeed',
       (WidgetTester tester) async {
-    // The rule this screen is built around: a yellow control that cannot do
-    // anything teaches the operator to distrust the colour. Nothing here can
+    // The rule this screen is built around: a main action that cannot do
+    // anything teaches the operator to distrust it. Nothing here can
     // connect a printer, so the entry must not promise one.
     await tester.pumpWidget(PrinterApp(
       sessionRepository: MemorySessionRepository(_rosterSession),
@@ -454,7 +454,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final entry = tester.widget<Material>(find.byKey(printEntryKey));
-    expect(entry.color, isNot(CaptureColors.yellow));
+    expect(entry.color, CaptureColors.surface);
 
     // And it says which blocker to fix rather than just naming the screen.
     expect(find.text('Printer not connected'), findsOneWidget);

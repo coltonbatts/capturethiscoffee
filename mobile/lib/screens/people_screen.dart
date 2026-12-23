@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/setup_widgets.dart';
 import 'person_editor_screen.dart';
+import '../widgets/yellow_band.dart';
 
 class PeopleScreen extends StatefulWidget {
   const PeopleScreen({super.key});
@@ -59,17 +60,17 @@ class _PeopleScreenState extends State<PeopleScreen> {
             if (controller.busy)
               const SliverToBoxAdapter(child: LinearProgressIndicator()),
             SliverToBoxAdapter(
+                child: YellowBand(title: 'People', children: [
+              Text(
+                '${people.length} people · names, roles, and usual orders',
+              ),
+            ])),
+            SliverToBoxAdapter(
                 child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('People', style: CaptureType.pageTitle),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${people.length} people · names, roles, and usual orders',
-                  ),
-                  const SizedBox(height: 16),
                   TextField(
                     key: const Key('people-search'),
                     controller: _search,
@@ -119,8 +120,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
               heroTag: 'new-person',
               backgroundColor: controller.busy
                   ? CaptureColors.disabledFill
+                  : CaptureColors.ink,
+              foregroundColor: controller.busy
+                  ? CaptureColors.disabledInk
                   : CaptureColors.yellow,
-              foregroundColor: CaptureColors.ink,
               onPressed: controller.busy
                   ? null
                   : () => Navigator.of(context).push(

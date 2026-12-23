@@ -43,7 +43,7 @@ class OperatorErrorBanner extends StatelessWidget {
 
     return Material(
       color: Theme.of(context).colorScheme.errorContainer,
-      borderRadius: BorderRadius.circular(CaptureRadii.control),
+      borderRadius: CaptureRadii.controlBorder,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
@@ -71,10 +71,8 @@ class OperatorErrorBanner extends StatelessWidget {
 /// The dangerous case is not an empty app — that is obvious. It is a full,
 /// normal-looking roster that silently predates someone changing their order.
 ///
-/// No longer full-strength yellow. That was written when the deck's print
-/// action was ink, and the two have been competing ever since: yellow means
-/// "the action you came to take", and a warning is not an action. A hairline
-/// surface with the cloud icon carries it without claiming to be pressable.
+/// Never black with yellow lettering: that is the action you came to take, and
+/// a warning is not an action.
 class StaleBoardNotice extends StatelessWidget {
   const StaleBoardNotice({super.key, required this.controller});
 
@@ -137,7 +135,7 @@ class _NoticeSurface extends StatelessWidget {
   final String body;
   final ThemeData theme;
 
-  /// Draws the ink rule rather than the hairline. Reserved for the states an
+  /// Draws a heavier line. Reserved for the states an
   /// operator must not read past.
   final bool emphasised;
 
@@ -147,8 +145,8 @@ class _NoticeSurface extends StatelessWidget {
       decoration: BoxDecoration(
         color: CaptureColors.surface,
         border: Border.all(
-          color: emphasised ? CaptureColors.ink : CaptureColors.rule,
-          width: 1,
+          color: CaptureColors.rule,
+          width: emphasised ? 2 : 1,
         ),
         borderRadius: CaptureRadii.cardBorder,
       ),
@@ -194,7 +192,7 @@ class InactiveProductionCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.pause_circle, color: Colors.deepOrange),
+            const Icon(Icons.pause_circle, color: CaptureColors.danger),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

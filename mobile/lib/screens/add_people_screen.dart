@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/setup_widgets.dart';
 import 'person_editor_screen.dart';
+import '../widgets/yellow_band.dart';
 
 class AddPeopleScreen extends StatefulWidget {
   const AddPeopleScreen({
@@ -38,20 +39,22 @@ class _AddPeopleScreenState extends State<AddPeopleScreen> {
         title: const BrandAppBarTitle(detail: 'Add to roster'),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (controller.busy) const LinearProgressIndicator(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            if (controller.busy)
+              const SliverToBoxAdapter(child: LinearProgressIndicator()),
+            const SliverToBoxAdapter(
+              child: YellowBand(title: 'Find someone', children: [
+                Text(
+                  'Adding someone creates exactly one initial order with the roster row.',
+                ),
+              ]),
+            ),
+            SliverToBoxAdapter(
+              child: PageBody(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
                 children: [
-                  Text('Find someone', style: CaptureType.pageTitle),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Adding someone creates exactly one initial order with the roster row.',
-                  ),
-                  const SizedBox(height: 16),
                   TextField(
                     key: const Key('add-person-search'),
                     controller: _search,
@@ -71,42 +74,45 @@ class _AddPeopleScreenState extends State<AddPeopleScreen> {
                 ],
               ),
             ),
-            Expanded(
-              child: people.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Text(
-                          _search.text.trim().isEmpty
-                              ? 'Everyone active is already on this roster.'
-                              : 'No active person matches that search.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      key: const Key('add-people-list'),
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 100),
-                      itemCount: people.length,
-                      separatorBuilder: (_, __) => const Divider(),
-                      itemBuilder: (context, index) {
-                        final person = people[index];
-                        return _AddPersonRow(
-                          person: person,
-                          enabled: !controller.busy,
-                          onAdd: () => _add(person),
-                        );
-                      },
-                    ),
-            ),
+            if (people.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(
+                    _search.text.trim().isEmpty
+                        ? 'Everyone active is already on this roster.'
+                        : 'No active person matches that search.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 100),
+                sliver: SliverList.separated(
+                  key: const Key('add-people-list'),
+                  itemCount: people.length,
+                  separatorBuilder: (_, __) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final person = people[index];
+                    return _AddPersonRow(
+                      person: person,
+                      enabled: !controller.busy,
+                      onAdd: () => _add(person),
+                    );
+                  },
+                ),
+              ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('quick-create-person'),
         heroTag: 'quick-create-person',
-        backgroundColor: CaptureColors.yellow,
-        foregroundColor: CaptureColors.ink,
+        backgroundColor:
+            controller.busy ? CaptureColors.disabledFill : CaptureColors.ink,
+        foregroundColor:
+            controller.busy ? CaptureColors.disabledInk : CaptureColors.yellow,
         onPressed: controller.busy
             ? null
             : () async {

@@ -117,7 +117,7 @@ recovery pending.
 **Home does not weaken that.** Putting a screen in front of the deck risks
 undoing the thing the deck exists for, so its print entry renders the same
 `DeckBlock` — the count, the next person, and the blocking reason — and is
-yellow only when a print would actually succeed. A blocking reason routes to the
+black only when a print would actually succeed. A blocking reason routes to the
 screen that can clear it, not back to the deck to be repeated.
 
 `lib/widgets/label_preview.dart` calls the same `renderLabelImage` the print
@@ -125,9 +125,9 @@ path uses, so the preview cannot drift from the paper. When it cannot render, it
 says so: `renderLabelPng` wraps that same function, so a failed preview is a
 print about to fail.
 
-Design tokens live in `lib/theme.dart` and mirror the web's `--capture-*`
-custom properties: cream paper `#F7F3EA`, ink `#050505`, hairline rules, and
-yellow `#F2EB0C` at full strength on exactly one action per screen. The smiley
+Design tokens live in `lib/theme.dart` and follow capturethis.com: flat yellow
+`#FFC700` behind the top bar and page headers, white, black, square corners, and
+one black action with yellow lettering per screen. The smiley artwork
 in `lib/widgets/brand_mark.dart` is byte-identical to the web's
 `public/capture-this-smiley.png`; there is no vector source, so animate it as a
 whole object and never trace it.

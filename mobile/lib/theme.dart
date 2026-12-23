@@ -1,38 +1,34 @@
-// Capture This design tokens, ported from the web app's `src/app/globals.css`
-// custom properties and the primitives in `src/components/ui.tsx`.
+// Capture This design tokens. The look follows capturethis.com: flat yellow,
+// white and black, square corners, thin black rules, wide headlines in capitals
+// and typewriter text.
 //
-// The direction is cream paper, black ink, hairline rules, and yellow used
-// rarely at full strength. It replaces an earlier neo-brutalist treatment here
-// (1.5px black borders everywhere, a black app bar, and yellow only ever as a
-// low-alpha wash) that the web moved away from.
+// FONT POLICY
 //
-// FONT POLICY — this reverses an earlier rule, deliberately.
+// - [kHeadlineFont]: headlines and main buttons. An interface-only copy of
+//   Archivo Expanded, the free stand-in for the site's paid headline face.
+// - [kMenuFont]: the top bar. Geist, in capitals.
+// - [kTypewriterFont]: descriptions and captions. Built into iOS.
+// - [kInterfaceFont]: controls, form fields and people's names.
 //
-// The interface font is Geist, set globally, because it is what the web uses
-// (`src/app/layout.tsx` loads it via next/font/google) and the system font was
-// the single largest reason the app did not read as the same product.
+// The first two draw lowercase letters as capitals, so write normal words.
 //
-// The rule this replaces was "never set a global fontFamily", and it existed to
-// stop the bundled Arial — which is LABEL type, sized to match the server
-// renderer's metrics — from leaking into the UI. Naming Geist explicitly makes
-// that leak *less* likely, not more: every interface surface now resolves to a
-// named family instead of to whatever the platform default happens to be.
-//
-// The invariant that matters runs the other way, and it is enforced elsewhere:
-// Geist must never reach a label. `label_painter.dart` has exactly one
-// text-drawing site and it names `labelFontFamily` on that TextStyle, so no
-// ThemeData value can be inherited into a label. The four goldens in
-// `test/label_golden_test.dart` are the regression proof — if a change to this
-// file moves them, the change is wrong, not the goldens.
+// None of these may reach a label, and label fonts stay out of the interface.
+// The label painters name their own family on every TextStyle, so nothing here
+// can be inherited into one. If a change to this file moves a label golden, the
+// change is wrong, not the golden.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// The interface family. Never use this for label rendering.
+/// Controls, form fields and people's names. Never use this on a label.
 const String kInterfaceFont = 'Geist';
 
-/// Monospace, for the activity log. Replaces the hardcoded Menlo.
+/// Monospace, for the activity log.
 const String kInterfaceMonoFont = 'GeistMono';
+
+const String kHeadlineFont = 'CaptureHeadline';
+const String kMenuFont = 'CaptureMenu';
+const String kTypewriterFont = 'Courier';
 
 /// Geist is variable across `wght` 100-900, so the web's off-scale weights
 /// survive the port instead of being rounded to the nearest static face.
@@ -42,97 +38,57 @@ const String kInterfaceMonoFont = 'GeistMono';
 /// renders at one weight in tests and another on device.
 List<FontVariation> _wght(double weight) => [FontVariation('wght', weight)];
 
-/// Palette. Hex values are the web's `--capture-*` custom properties verbatim;
-/// keep the two in step.
+/// Yellow, white and black, from capturethis.com. Red is only for trouble.
 abstract final class CaptureColors {
-  /// `--capture-paper` — the page field. Every screen sits on this.
-  static const paper = Color(0xFFF7F3EA);
+  /// The page field.
+  static const paper = Color(0xFFFFFFFF);
 
-  /// `--capture-surface` — cards and inputs, a half-step lighter than paper.
-  static const surface = Color(0xFFFFFDF8);
+  /// Cards and inputs.
+  static const surface = Color(0xFFFFFFFF);
 
-  /// `--capture-surface-muted` — recessed fills.
-  static const surfaceMuted = Color(0xFFEFEBE2);
+  /// Recessed fills.
+  static const surfaceMuted = Color(0xFFF2F2F2);
 
-  /// `--capture-ink` — text and primary actions. Not pure black.
-  static const ink = Color(0xFF050505);
+  static const ink = Color(0xFF000000);
 
-  /// `--capture-muted` — secondary text.
-  static const muted = Color(0xFF656158);
+  /// Secondary text.
+  static const muted = Color(0xFF4A4A4A);
 
-  /// Placeholder / disabled text. Lighter than [muted], still legible on paper.
-  static const faint = Color(0xFF9C988E);
+  /// Placeholders and finished rows. The lightest grey that still reads.
+  static const faint = Color(0xFF737373);
 
-  /// `--capture-yellow`. Used at full strength on one element per screen —
-  /// never as a tint. A washed-out yellow reads as a mistake, not a brand.
-  static const yellow = Color(0xFFF2EB0C);
+  /// The site's yellow: the top bar, page headers and the field a label sits
+  /// on. It's a background, not a sign that something can be pressed. The main
+  /// action is black with yellow lettering, see [CaptureButtons.accent].
+  static const yellow = Color(0xFFFFC700);
 
-  /// `--capture-danger`.
   static const danger = Color(0xFFA32929);
 
-  /// `--capture-rule`, `rgb(5 5 5 / 0.18)` — the standard hairline.
-  static const rule = Color(0x2E050505);
+  /// The standard line: thin and black.
+  static const rule = Color(0xFF000000);
 
-  /// `border-black/15` — the lighter hairline used between list rows.
-  static const ruleSoft = Color(0x26050505);
+  /// Between rows in a long list, and anywhere black would shout.
+  static const ruleSoft = Color(0x40000000);
 
-  /// Disabled control fill and its label.
-  static const disabledFill = Color(0xFFE4E0D6);
-  static const disabledInk = Color(0xFF8C8880);
+  static const disabledFill = Color(0xFFE6E6E6);
+  static const disabledInk = Color(0xFF666666);
 
   static const errorSurface = Color(0xFFFBEDED);
   static const onErrorSurface = Color(0xFF7A1F1F);
 
-  /// Roster status rail, "needs order". The web's `bg-amber-400`
-  /// (`components.tsx` RosterCard). Amber means *still needs you* — it is the
-  /// one place a warm colour appears that is not the brand yellow, and the two
-  /// must not be confused: yellow is an action, amber is a state.
-  static const amber = Color(0xFFFBBF24);
+  /// Status rail for a row that still needs someone. Words carry the state too.
+  static const attention = yellow;
 
-  /// Roster status rail, indeterminate. The web's `bg-zinc-400`, which it uses
-  /// for "no drink"; here it marks a label whose physical outcome is unknown.
-  ///
-  /// Grey is right for it: the row is neither done nor waiting its turn, and
-  /// giving it amber would put it in a queue it is not in.
+  /// Status rail for a finished day, or a label whose outcome is unknown.
   static const zinc400 = Color(0xFFA1A1AA);
-
-  /// The only green in the product, and it appears in exactly one place: the
-  /// "All drinks captured" pill. If green shows up anywhere else, that is a
-  /// bug — a second celebratory colour makes the first one mean nothing.
-  static const emeraldSurface = Color(0xFFECFDF5);
-  static const onEmeraldSurface = Color(0xFF064E3B);
 }
 
-/// Radii, corrected against the web on 2026-07-25.
-///
-/// These were all 12-14 here, which flattened a distinction the web actually
-/// makes: controls are `rounded-lg` (8) and containers are `rounded-xl` (12).
-/// Matching it is most of why the app read as softer and less precise than the
-/// site.
+/// Every corner is square, like the site. Named so a shape can still say what
+/// it is.
 abstract final class CaptureRadii {
-  /// `rounded-lg` — buttons, inputs, chips. Was 12; the web has always been 8.
-  static const double control = 8;
-
-  /// `rounded-xl` — cards and panels.
-  static const double card = 12;
-
-  /// `rounded-t-2xl` — bottom sheet top corners.
-  static const double sheet = 16;
-
-  static const double pill = 999;
-
-  /// The home screen's primary action is SQUARE, matching `.primaryAction` in
-  /// `src/app/page.module.css` — the only control in the product with no
-  /// radius at all. It is a deliberate, load-bearing detail: the one action
-  /// that is not shaped like everything else. One line to revert if it reads
-  /// wrong on device.
-  static const double hero = 0;
-
-  static final BorderRadius controlBorder = BorderRadius.circular(control);
-  static final BorderRadius cardBorder = BorderRadius.circular(card);
-  static final BorderRadius heroBorder = BorderRadius.circular(hero);
-  static const BorderRadius sheetBorder =
-      BorderRadius.vertical(top: Radius.circular(sheet));
+  static const BorderRadius controlBorder = BorderRadius.zero;
+  static const BorderRadius cardBorder = BorderRadius.zero;
+  static const BorderRadius sheetBorder = BorderRadius.zero;
 }
 
 /// `--capture-ease`, the web's `cubic-bezier(0.22, 1, 0.36, 1)`.
@@ -147,172 +103,134 @@ abstract final class CaptureMotion {
   static const Duration slow = Duration(milliseconds: 420);
 }
 
-/// Type scale. Titles are semibold with negative tracking, matching
-/// `pageTitleClass` (`tracking-[-0.055em]`) rather than the w900 the app used
-/// to reach for.
+/// Type scale.
 ///
-/// `letterSpacing` is in logical pixels here but the web specifies `em`, so
-/// every value below is the em figure multiplied by its own font size. Change
-/// a size and you must recompute its tracking — that is the one arithmetic
-/// trap in this file.
+/// `letterSpacing` is in logical pixels but the site specifies `em`, so every
+/// headline value is -0.08 times its own size. Change a size and recompute it.
 abstract final class CaptureType {
-  static final TextTheme textTheme = TextTheme(
-    headlineLarge: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 34,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -1.87, // -0.055em
-      height: 1.02,
-      color: CaptureColors.ink,
-    ),
-    headlineMedium: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 28,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -1.54, // -0.055em
-      height: 1.06,
-      color: CaptureColors.ink,
-    ),
-    headlineSmall: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 23,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -1.0,
-      height: 1.1,
-      color: CaptureColors.ink,
-    ),
-    titleLarge: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 19,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -0.5,
-      color: CaptureColors.ink,
-    ),
-    titleMedium: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -0.3,
-      color: CaptureColors.ink,
-    ),
-    titleSmall: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -0.15,
-      color: CaptureColors.ink,
-    ),
-    bodyLarge: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 16,
-      fontWeight: FontWeight.w400,
-      fontVariations: _wght(400),
-      height: 1.45,
-      color: CaptureColors.ink,
-    ),
-    bodyMedium: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-      fontVariations: _wght(400),
-      height: 1.45,
-      color: CaptureColors.ink,
-    ),
-    bodySmall: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 12.5,
-      fontWeight: FontWeight.w400,
-      fontVariations: _wght(400),
-      height: 1.4,
-      color: CaptureColors.muted,
-    ),
-    labelLarge: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      letterSpacing: -0.1,
-    ),
-    labelMedium: TextStyle(
-      fontFamily: kInterfaceFont,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      fontVariations: _wght(600),
-      color: CaptureColors.ink,
-    ),
-  );
-
-  /// The splash headline — `.title` in `src/app/page.module.css`.
-  ///
-  /// The web ranges 64-110px; this is the phone value from its ≤520px branch
-  /// (`clamp(3.15rem, 14.5vw, 4rem)`). Weight 750 and line-height 0.84 are the
-  /// identity: the two lines of "Capture This / Coffee" nearly touch, which is
-  /// the whole effect. Do not round 750 to 700 — Geist is variable precisely so
-  /// this survives.
-  static final TextStyle hero = TextStyle(
-    fontFamily: kInterfaceFont,
-    fontSize: 52,
+  /// The wordmark-sized headline.
+  static const TextStyle hero = TextStyle(
+    fontFamily: kHeadlineFont,
+    fontSize: 39,
     fontWeight: FontWeight.w800,
-    fontVariations: _wght(750),
-    letterSpacing: -3.9, // -0.075em
-    height: 0.84,
-    color: CaptureColors.ink,
-  );
-
-  /// Screen titles — `pageTitleClass`, the app's most identity-defining value.
-  static final TextStyle pageTitle = TextStyle(
-    fontFamily: kInterfaceFont,
-    fontSize: 30,
-    fontWeight: FontWeight.w600,
-    fontVariations: _wght(600),
-    letterSpacing: -1.65, // -0.055em
+    letterSpacing: -3.12, // -0.08em
     height: 1.0,
     color: CaptureColors.ink,
   );
 
-  /// The expanded roster row's name — the web's `RosterCard` heading. Large on
-  /// purpose: it is read at arm's length, on set, holding a phone and a tray.
+  /// Page titles, on the yellow header.
+  static const TextStyle pageTitle = TextStyle(
+    fontFamily: kHeadlineFont,
+    fontSize: 29,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -2.32, // -0.08em
+    height: 1.05,
+    color: CaptureColors.ink,
+  );
+
+  /// Sections within a page.
+  static const TextStyle sectionTitle = TextStyle(
+    fontFamily: kHeadlineFont,
+    fontSize: 24,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.92, // -0.08em
+    height: 1.05,
+    color: CaptureColors.ink,
+  );
+
+  /// Dialogs, sheets and cards.
+  static const TextStyle cardTitle = TextStyle(
+    fontFamily: kHeadlineFont,
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.44, // -0.08em
+    height: 1.15,
+    color: CaptureColors.ink,
+  );
+
+  /// One destination in a menu.
+  static const TextStyle rowTitle = TextStyle(
+    fontFamily: kHeadlineFont,
+    fontSize: 15.5,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.24, // -0.08em
+    height: 1.15,
+    color: CaptureColors.ink,
+  );
+
+  /// The big counts. They animate, so the digits must all be one width or the
+  /// words beside them twitch.
+  static final TextStyle statNumber =
+      pageTitle.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// Main buttons.
+  static const TextStyle action = TextStyle(
+    fontFamily: kHeadlineFont,
+    fontSize: 16,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.8, // -0.05em
+    height: 1.15,
+  );
+
+  /// The top bar.
+  static const TextStyle menu = TextStyle(
+    fontFamily: kMenuFont,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.29, // 0.02em
+    color: CaptureColors.ink,
+  );
+
+  static final TextTheme textTheme = TextTheme(
+    headlineLarge: hero,
+    headlineMedium: pageTitle,
+    headlineSmall: sectionTitle,
+    titleLarge: cardTitle,
+    titleMedium: _geist(16, 600, -0.3),
+    titleSmall: _geist(14, 600, -0.15),
+    // Form fields use this one.
+    bodyLarge: _geist(16, 400, 0).copyWith(height: 1.45),
+    bodyMedium: _typewriter(14.5),
+    bodySmall: _typewriter(13),
+    labelLarge: _geist(15, 600, -0.1),
+    labelMedium: _geist(13, 600, 0),
+    labelSmall: _typewriter(12),
+  );
+
+  static TextStyle _geist(double size, double weight, double tracking) =>
+      TextStyle(
+        fontFamily: kInterfaceFont,
+        fontSize: size,
+        fontWeight: weight >= 600 ? FontWeight.w600 : FontWeight.w400,
+        fontVariations: _wght(weight),
+        letterSpacing: tracking,
+        color: CaptureColors.ink,
+      );
+
+  static TextStyle _typewriter(double size) => TextStyle(
+        fontFamily: kTypewriterFont,
+        fontSize: size,
+        fontWeight: FontWeight.w400,
+        // Geist's weight must not follow this text if a style is merged.
+        fontVariations: const [],
+        letterSpacing: 0,
+        height: 1.35,
+        color: CaptureColors.ink,
+      );
+
+  /// A person's name in a list. Not capitals: names keep the case they were
+  /// given.
   static final TextStyle rowName = TextStyle(
     fontFamily: kInterfaceFont,
-    fontSize: 21.6,
+    fontSize: 20,
     fontWeight: FontWeight.w600,
     fontVariations: _wght(600),
-    letterSpacing: -0.76, // -0.035em
-    height: 1.03,
+    letterSpacing: -0.7, // -0.035em
+    height: 1.1,
     color: CaptureColors.ink,
   );
 
-  /// The big counts. Tabular figures are not cosmetic here — the deck animates
-  /// this number downward, and proportional digits make it jitter as it counts.
-  static final TextStyle statNumber = TextStyle(
-    fontFamily: kInterfaceFont,
-    fontSize: 30,
-    fontWeight: FontWeight.w600,
-    fontVariations: _wght(600),
-    letterSpacing: -1.2, // -0.04em
-    height: 1.0,
-    color: CaptureColors.ink,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
-  /// The supporting line under the splash headline — `.supporting`, weight 460.
-  static final TextStyle heroBody = TextStyle(
-    fontFamily: kInterfaceFont,
-    fontSize: 17,
-    fontWeight: FontWeight.w500,
-    fontVariations: _wght(460),
-    letterSpacing: -0.34, // -0.02em
-    height: 1.45,
-    color: CaptureColors.muted,
-  );
-
-  /// Activity log. Replaces the hardcoded Menlo.
+  /// Activity log.
   static final TextStyle mono = TextStyle(
     fontFamily: kInterfaceMonoFont,
     fontSize: 12,
@@ -322,60 +240,24 @@ abstract final class CaptureType {
     color: CaptureColors.muted,
   );
 
-  /// Small uppercase metadata — the app-bar detail line, section eyebrows.
-  static final TextStyle eyebrow = TextStyle(
-    fontFamily: kInterfaceFont,
-    fontSize: 10.5,
-    fontWeight: FontWeight.w600,
-    fontVariations: _wght(600),
-    letterSpacing: 1.2,
-    color: CaptureColors.muted,
-  );
+  /// Small bold headings, like SERVICES on the site.
+  static final TextStyle eyebrow =
+      _typewriter(13).copyWith(fontWeight: FontWeight.w700);
 }
 
 /// Button styles beyond the themed default.
 abstract final class CaptureButtons {
-  /// The one yellow control on a screen: the action the operator came to take.
-  /// Everything else is ink or outline.
+  /// The action someone came to take: black with yellow lettering, once per
+  /// screen, and only when it would work. A disabled one goes grey.
   static ButtonStyle get accent => FilledButton.styleFrom(
         minimumSize: const Size(44, 56),
-        backgroundColor: CaptureColors.yellow,
-        foregroundColor: CaptureColors.ink,
+        backgroundColor: CaptureColors.ink,
+        foregroundColor: CaptureColors.yellow,
         disabledBackgroundColor: CaptureColors.disabledFill,
         disabledForegroundColor: CaptureColors.disabledInk,
         elevation: 0,
-        textStyle: TextStyle(
-          fontFamily: kInterfaceFont,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
-          fontVariations: _wght(600),
-          letterSpacing: -0.2,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: CaptureRadii.controlBorder),
-      );
-
-  /// The splash / home primary action, and the ONLY square control in the
-  /// product — `.primaryAction` in `src/app/page.module.css` carries no radius
-  /// at all. Kept separate from [accent] on purpose: squaring every yellow
-  /// button, including the deck's print action, would overshoot what the web
-  /// actually does and cost the deck its familiar shape.
-  ///
-  /// Weight 650 and a taller 56px box match the web's hero CTA.
-  static ButtonStyle get heroAction => FilledButton.styleFrom(
-        minimumSize: const Size(44, 56),
-        backgroundColor: CaptureColors.yellow,
-        foregroundColor: CaptureColors.ink,
-        disabledBackgroundColor: CaptureColors.disabledFill,
-        disabledForegroundColor: CaptureColors.disabledInk,
-        elevation: 0,
-        textStyle: TextStyle(
-          fontFamily: kInterfaceFont,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
-          fontVariations: _wght(650),
-          letterSpacing: -0.2,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: CaptureRadii.heroBorder),
+        textStyle: CaptureType.action,
+        shape: const RoundedRectangleBorder(),
       );
 }
 
@@ -390,7 +272,7 @@ ThemeData buildCaptureTheme() {
     surfaceContainerLowest: CaptureColors.surface,
     surfaceContainerHighest: CaptureColors.surfaceMuted,
     outline: CaptureColors.muted,
-    outlineVariant: CaptureColors.rule,
+    outlineVariant: CaptureColors.ruleSoft,
     error: CaptureColors.danger,
     onError: Colors.white,
     errorContainer: CaptureColors.errorSurface,
@@ -406,10 +288,6 @@ ThemeData buildCaptureTheme() {
     scaffoldBackgroundColor: CaptureColors.paper,
     canvasColor: CaptureColors.paper,
     textTheme: CaptureType.textTheme,
-    // Yellow highlighter on selected text, matching the web's
-    // `::selection { background: #f2eb0c }`. One of two places yellow is
-    // allowed to appear alongside a yellow action: neither is a control, so
-    // neither competes for "the thing to press".
     textSelectionTheme: const TextSelectionThemeData(
       selectionColor: CaptureColors.yellow,
       cursorColor: CaptureColors.ink,
@@ -420,29 +298,28 @@ ThemeData buildCaptureTheme() {
       thickness: 1,
       space: 1,
     ),
-    // Cream, not black. The app bar used to be the heaviest element on every
-    // screen; here it recedes into the page and the smiley carries the brand.
-    appBarTheme: AppBarTheme(
-      backgroundColor: CaptureColors.paper,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: CaptureColors.yellow,
       foregroundColor: CaptureColors.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleSpacing: 0,
+      centerTitle: false,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
-      shape: const Border(
-        bottom: BorderSide(color: CaptureColors.ruleSoft, width: 1),
+      shape: Border(
+        bottom: BorderSide(color: CaptureColors.rule, width: 1),
       ),
-      titleTextStyle: CaptureType.textTheme.titleMedium,
-      iconTheme: const IconThemeData(color: CaptureColors.ink, size: 22),
+      titleTextStyle: CaptureType.menu,
+      iconTheme: IconThemeData(color: CaptureColors.ink, size: 22),
     ),
-    cardTheme: CardThemeData(
+    cardTheme: const CardThemeData(
       color: CaptureColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: CaptureColors.ruleSoft, width: 1),
+        side: BorderSide(color: CaptureColors.rule, width: 1),
         borderRadius: CaptureRadii.cardBorder,
       ),
     ),
@@ -455,7 +332,7 @@ ThemeData buildCaptureTheme() {
         disabledForegroundColor: CaptureColors.disabledInk,
         elevation: 0,
         textStyle: CaptureType.textTheme.labelLarge,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: CaptureRadii.controlBorder,
         ),
       ),
@@ -467,7 +344,7 @@ ThemeData buildCaptureTheme() {
         disabledForegroundColor: CaptureColors.disabledInk,
         side: const BorderSide(color: CaptureColors.rule, width: 1),
         textStyle: CaptureType.textTheme.labelLarge,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: CaptureRadii.controlBorder,
         ),
       ),
@@ -485,42 +362,94 @@ ThemeData buildCaptureTheme() {
         minimumSize: const Size(44, 44),
       ),
     ),
-    inputDecorationTheme: InputDecorationTheme(
+    inputDecorationTheme: const InputDecorationTheme(
       filled: true,
       fillColor: CaptureColors.surface,
-      hintStyle: const TextStyle(color: CaptureColors.faint),
-      labelStyle: const TextStyle(
-        color: CaptureColors.muted,
-        fontWeight: FontWeight.w600,
-      ),
-      floatingLabelStyle: const TextStyle(
+      hintStyle: TextStyle(color: CaptureColors.faint),
+      // Always above the field, in typewriter, like the site's own headings.
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      helperMaxLines: 3,
+      errorMaxLines: 3,
+      floatingLabelStyle: TextStyle(
+        fontFamily: kTypewriterFont,
+        fontVariations: [],
+        fontSize: 17, // Drawn at three quarters.
+        fontWeight: FontWeight.w700,
         color: CaptureColors.ink,
-        fontWeight: FontWeight.w600,
       ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       border: OutlineInputBorder(
-        borderSide: const BorderSide(color: CaptureColors.rule, width: 1),
+        borderSide: BorderSide(color: CaptureColors.rule, width: 1),
         borderRadius: CaptureRadii.controlBorder,
       ),
       enabledBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: CaptureColors.rule, width: 1),
+        borderSide: BorderSide(color: CaptureColors.rule, width: 1),
         borderRadius: CaptureRadii.controlBorder,
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: CaptureColors.ink, width: 2),
+        borderSide: BorderSide(color: CaptureColors.ink, width: 2),
         borderRadius: CaptureRadii.controlBorder,
       ),
     ),
-    // Outline pills, matching the web's `CountBadge` — not the yellow-tinted
-    // fills these used to be.
     chipTheme: ChipThemeData(
-      backgroundColor: Colors.transparent,
-      side: const BorderSide(color: CaptureColors.rule, width: 1),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(CaptureRadii.pill),
-      ),
-      labelStyle: CaptureType.textTheme.labelMedium,
+      color: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? CaptureColors.ink
+              : CaptureColors.paper),
+      side: const BorderSide(color: CaptureColors.rule),
+      shape: const RoundedRectangleBorder(),
+      showCheckmark: false,
+      labelStyle: CaptureType.textTheme.labelMedium!.copyWith(
+          color: WidgetStateColor.resolveWith((states) =>
+              states.contains(WidgetState.selected)
+                  ? Colors.white
+                  : CaptureColors.ink)),
       iconTheme: const IconThemeData(color: CaptureColors.ink, size: 15),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: CaptureColors.paper,
+        foregroundColor: CaptureColors.ink,
+        selectedBackgroundColor: CaptureColors.ink,
+        selectedForegroundColor: Colors.white,
+        side: const BorderSide(color: CaptureColors.rule),
+        textStyle: CaptureType.textTheme.labelMedium,
+        shape: const RoundedRectangleBorder(),
+        minimumSize: const Size(44, 48),
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: CaptureColors.ink,
+      foregroundColor: CaptureColors.yellow,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      extendedTextStyle: CaptureType.action,
+      shape: RoundedRectangleBorder(),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: CaptureColors.paper,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      labelTextStyle: WidgetStatePropertyAll(CaptureType.textTheme.labelLarge),
+      shape: const RoundedRectangleBorder(
+          side: BorderSide(color: CaptureColors.rule)),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: CaptureColors.ink,
+      contentTextStyle:
+          CaptureType.textTheme.bodyMedium!.copyWith(color: Colors.white),
+      actionTextColor: CaptureColors.yellow,
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: CaptureColors.paper,
+      surfaceTintColor: Colors.transparent,
+      headerBackgroundColor: CaptureColors.yellow,
+      headerForegroundColor: CaptureColors.ink,
+      shape:
+          RoundedRectangleBorder(side: BorderSide(color: CaptureColors.rule)),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
@@ -537,15 +466,15 @@ ThemeData buildCaptureTheme() {
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: CaptureColors.ink,
-      linearTrackColor: CaptureColors.surfaceMuted,
+      linearTrackColor: CaptureColors.disabledFill,
       circularTrackColor: Colors.transparent,
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: CaptureColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        side: const BorderSide(color: CaptureColors.rule, width: 1),
+      shape: const RoundedRectangleBorder(
+        side: BorderSide(color: CaptureColors.rule, width: 1),
         borderRadius: CaptureRadii.cardBorder,
       ),
       titleTextStyle: CaptureType.textTheme.titleLarge,
@@ -555,7 +484,7 @@ ThemeData buildCaptureTheme() {
       backgroundColor: CaptureColors.paper,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      dragHandleColor: CaptureColors.rule,
+      dragHandleColor: CaptureColors.ink,
       shape: RoundedRectangleBorder(borderRadius: CaptureRadii.sheetBorder),
     ),
     listTileTheme: ListTileThemeData(
@@ -567,14 +496,26 @@ ThemeData buildCaptureTheme() {
         letterSpacing: -0.2,
         color: CaptureColors.ink,
       ),
-      subtitleTextStyle: TextStyle(
-        fontFamily: kInterfaceFont,
-        fontSize: 12.5,
-        fontWeight: FontWeight.w400,
-        fontVariations: _wght(400),
-        height: 1.4,
-        color: CaptureColors.muted,
-      ),
+      subtitleTextStyle: CaptureType.textTheme.bodySmall,
     ),
+  );
+}
+
+/// Field labels sit on one line, so at the largest text sizes they stop growing
+/// before the end of the question is cut off.
+Widget captureFieldLabels(BuildContext context, Widget? child) {
+  final theme = Theme.of(context);
+  final fields = theme.inputDecorationTheme;
+  final style = fields.floatingLabelStyle!;
+  final scaler = MediaQuery.textScalerOf(context);
+  final size = style.fontSize!;
+  final fitted =
+      size * scaler.clamp(maxScaleFactor: 1.6).scale(size) / scaler.scale(size);
+  return Theme(
+    data: theme.copyWith(
+      inputDecorationTheme:
+          fields.copyWith(floatingLabelStyle: style.copyWith(fontSize: fitted)),
+    ),
+    child: child!,
   );
 }

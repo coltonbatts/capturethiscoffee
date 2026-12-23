@@ -10,6 +10,7 @@ import '../widgets/setup_widgets.dart';
 import 'add_people_screen.dart';
 import 'bulk_roster_screen.dart';
 import 'day_editor_screen.dart';
+import '../widgets/yellow_band.dart';
 
 class SetupRosterScreen extends StatefulWidget {
   const SetupRosterScreen({
@@ -76,27 +77,19 @@ class _SetupRosterScreenState extends State<SetupRosterScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (controller.busy) const LinearProgressIndicator(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    day?.name ?? 'Loading day',
-                    style: CaptureType.pageTitle,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${controller.roster.length} ${controller.roster.length == 1 ? 'person' : 'people'} · drag to set service order',
-                  ),
-                  const SizedBox(height: 12),
-                  SetupFailurePanel(
-                    controller: controller,
-                    onRetry: _load,
-                  ),
-                ],
+            YellowBand(title: day?.name ?? 'Loading day', children: [
+              Text(
+                '${controller.roster.length} ${controller.roster.length == 1 ? 'person' : 'people'} · drag to set service order',
               ),
-            ),
+            ]),
+            if (controller.failure != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: SetupFailurePanel(
+                  controller: controller,
+                  onRetry: _load,
+                ),
+              ),
             Expanded(
               child: day == null && controller.busy
                   ? const Center(child: CircularProgressIndicator())
@@ -130,7 +123,7 @@ class _SetupRosterScreenState extends State<SetupRosterScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
+        minimum: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         child: FilledButton.icon(
           key: const Key('continue-to-operations'),
           style: CaptureButtons.accent,
@@ -317,7 +310,7 @@ class _RosterMemberSheetState extends State<_RosterMemberSheet> {
           children: [
             Text(
               widget.member.person.name,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: CaptureType.rowName,
             ),
             const SizedBox(height: 6),
             const Text('Organize this roster entry.'),
